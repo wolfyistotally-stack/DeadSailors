@@ -327,43 +327,106 @@ local function buildDashboard(v: Visual)
 end
 
 -- Painted name on both bows and across the transom (the reference's "TUG").
-local function buildNameBoards(v: Visual)
-	local name = string.upper((v.model:GetAttribute("ShipName") :: string?) or v.model.Name)
-	for anchorName, size in { NamePort = Vector2.new(10, 1.9), NameStarboard = Vector2.new(10, 1.9), NameStern = Vector2.new(8, 1.5) } do
-		local cf = v.def.Layout.Anchors[anchorName]
-		if cf then
-			local board = Instance.new("Part")
-			board.Name = anchorName
-			board.Size = Vector3.new(size.X, size.Y, 0.05)
-			board.Transparency = 1
-			board.CanCollide = false
-			board.CanQuery = false
-			board.CanTouch = false
-			board.Massless = true
-			board.CFrame = v.root.CFrame * cf
-			local weld = Instance.new("Weld")
-			weld.Part0 = v.root
-			weld.Part1 = board
-			weld.C0 = cf
-			weld.Parent = board
-			board.Parent = v.folder
-			local gui = Instance.new("SurfaceGui")
-			gui.Face = Enum.NormalId.Front
-			gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-			gui.PixelsPerStud = 40
-			gui.LightInfluence = 1
-			gui.Parent = board
-			local label = Instance.new("TextLabel")
-			label.BackgroundTransparency = 1
-			label.Size = UDim2.fromScale(1, 1)
-			label.Font = Enum.Font.Merriweather
-			label.TextScaled = true
-			label.TextColor3 = Color3.fromRGB(226, 218, 196)
-			label.TextTransparency = 0.12
-			label.Text = name
-			label.Parent = gui
+local NAME_COLOR = Color3.fromRGB(226, 218, 196)
+local LETTER_HEIGHT = 1.9
+local LETTER_ADVANCE = 1.32
+
+local function letterPart(v: Visual, name: string, size: Vector2, local_: CFrame, text: string): Part
+	local board = Instance.new("Part")
+	board.Name = name
+	board.Size = Vector3.new(size.X, size.Y, 0.05)
+	board.Transparency = 1
+	board.CanCollide = false
+	board.CanQuery = false
+	board.CanTouch = false
+	board.Massless = true
+	board.CFrame = v.root.CFrame * local_
+	local weld = Instance.new("Weld")
+	weld.Part0 = v.root
+	weld.Part1 = board
+	weld.C0 = local_
+	weld.Parent = board
+	board.Parent = v.folder
+	local gui = Instance.new("SurfaceGui")
+	gui.Face = Enum.NormalId.Front
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = 48
+	gui.LightInfluence = 1
+	gui.Parent = board
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Size = UDim2.fromScale(1, 1)
+	label.Font = Enum.Font.Merriweather
+	label.TextScaled = true
+	label.TextColor3 = NAME_COLOR
+	label.TextTransparency = 0.1
+	label.Text = text
+	label.Parent = gui
+	return board
+end
+
+-- Bow name: one letter per slot along the hull-surface line the Blender build exports (NameLine01..), so the
+-- lettering hugs the curved, flared bow. The port side mirrors the starboard line.
+local function buildBowName(v: Visual, name: string)
+	local anchors = v.def.Layout.Anchors
+	local line: { CFrame } = {}
+	for i = 1, 99 do
+		local cf = anchors[string.format("NameLine%02d", i)]
+		if not cf then
+			break
+		end
+		table.insert(line, cf)
+	end
+	if #line < 2 then
+		return
+	end
+	-- cumulative arc length along the line
+	local arc = { 0 }
+	for i = 2, #line do
+		arc[i] = arc[i - 1] + (line[i].Position - line[i - 1].Position).Magnitude
+	end
+	local total = arc[#line]
+	local function frameAt(s: number): CFrame
+		s = math.clamp(s, 0, total)
+		for i = 2, #line do
+			if arc[i] >= s then
+				local t = (s - arc[i - 1]) / math.max(arc[i] - arc[i - 1], 1e-6)
+				return line[i - 1]:Lerp(line[i], t)
+			end
+		end
+		return line[#line]
+	end
+	local letters = utf8.len(name) or #name
+	local width = letters * LETTER_ADVANCE
+	local start = math.max(0, total * 0.5 - width / 2)
+	local mid = frameAt(total * 0.5)
+	local tangent = (frameAt(total * 0.5 + 0.5).Position - frameAt(total * 0.5 - 0.5).Position).Unit
+	for _, side in { 1, -1 } do
+		local mirror = Vector3.new(side, 1, 1)
+		-- The reader faces -look, so their right is (-look) x up; letters advance that way along the line.
+		local readerRight = (-(mid.LookVector * mirror)):Cross(Vector3.yAxis)
+		local forward = (tangent * mirror):Dot(readerRight) > 0
+		for k = 1, letters do
+			local char = string.sub(name, utf8.offset(name, k) or k, (utf8.offset(name, k + 1) or (k + 1)) - 1)
+			if char == " " then
+				continue
+			end
+			local along = if forward then (k - 0.5) * LETTER_ADVANCE else width - (k - 0.5) * LETTER_ADVANCE
+			local f = frameAt(start + along)
+			local pos, look = f.Position * mirror, f.LookVector * mirror
+			local cf = CFrame.lookAt(pos, pos + look)
+			letterPart(v, "NameLetter", Vector2.new(LETTER_ADVANCE * 1.05, LETTER_HEIGHT), cf, char)
 		end
 	end
+end
+
+local function buildNameBoards(v: Visual)
+	local name = string.upper((v.model:GetAttribute("ShipName") :: string?) or v.model.Name)
+	local stern = v.def.Layout.Anchors.NameStern
+	if stern then
+		letterPart(v, "NameStern", Vector2.new(8, 1.5), stern, name)
+	end
+	buildBowName(v, name)
 end
 
 -- Per-frame update -------------------------------------------------------------------------------------------------

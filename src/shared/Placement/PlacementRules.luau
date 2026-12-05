@@ -1,11 +1,11 @@
 --!strict
 -- Freeform lashing rules, shared by the client preview and the server's authoritative check.
--- There are NO mounting points: any pose is valid if the object
+-- There are NO mounting points and no reserved areas: anything can be lashed anywhere it physically fits (across a
+-- ladder, the stairs, a door or the helm too - the crew's own choice). A pose is valid if the object
 --   1. is within the ship's bounds,
---   2. does not intrude into a no-placement zone (helm, stairs, ladders, furnace mouth, doors),
---   3. does not sink into the hull or into other lashed cargo (touching is fine),
---   4. touches the ship or other lashed cargo (nothing floats in the air), and
---   5. does not trap a player.
+--   2. does not sink into the hull or into other lashed cargo (touching is fine),
+--   3. touches the ship or other lashed cargo (nothing floats in the air), and
+--   4. does not trap a player.
 -- Poses are judged in WORLD space from the ship's current CFrame; callers convert from hull space, so the client
 -- (with its replicated ship) and the server (with the authoritative ship) judge the same hull-space pose.
 local Players = game:GetService("Players")
@@ -65,21 +65,20 @@ function PlacementRules.halfExtentAlong(rot: CFrame, size: Vector3, n: Vector3):
 	return (math.abs(rot.RightVector:Dot(n)) * size.X + math.abs(rot.UpVector:Dot(n)) * size.Y + math.abs(rot.LookVector:Dot(n)) * size.Z) / 2
 end
 
-export type ShipParts = { root: BasePart, colliders: Instance, attached: Instance, zones: Instance, layout: any }
+export type ShipParts = { root: BasePart, colliders: Instance, attached: Instance, layout: any }
 
 function PlacementRules.shipParts(ship: Model): ShipParts?
 	local root = ship.PrimaryPart
 	local colliders = ship:FindFirstChild("Colliders")
 	local attached = ship:FindFirstChild("Attached")
-	local zones = ship:FindFirstChild("Zones")
-	if not (root and colliders and attached and zones) then
+	if not (root and colliders and attached) then
 		return nil
 	end
 	local ok, def = pcall(ShipDefinitions.get, ship:GetAttribute("ShipId") :: string?)
 	if not ok then
 		return nil
 	end
-	return { root = root, colliders = colliders, attached = attached, zones = zones, layout = def.Layout }
+	return { root = root, colliders = colliders, attached = attached, layout = def.Layout }
 end
 
 -- True when a box of `size` at hull-space pose `localCF` sinks into the hull or lashed cargo (beyond the allowance).
@@ -106,26 +105,20 @@ function PlacementRules.validate(ship: Model, size: Vector3, localCF: CFrame, ig
 		return false, "Too far from the ship"
 	end
 	local world = sp.root.CFrame * localCF
-	-- 2. no-placement zones
-	local zoneHits = query(world, size - Vector3.new(0.1, 0.1, 0.1), { sp.zones })
-	if #zoneHits > 0 then
-		local name = zoneHits[1]:GetAttribute("ZoneLabel") or zoneHits[1].Name
-		return false, `Keep the {name} clear`
-	end
-	-- 3. penetration
+	-- 2. penetration
 	local pen = Config.Interaction.AttachPenetration * 2
 	local inner = Vector3.new(math.max(size.X - pen, 0.1), math.max(size.Y - pen, 0.1), math.max(size.Z - pen, 0.1))
 	local blocked = query(world, inner, { sp.colliders, sp.attached }, ignore)
 	if #blocked > 0 then
 		return false, "Something is in the way"
 	end
-	-- 4. support
+	-- 3. support
 	local gap = Config.Interaction.AttachSupportGap * 2
 	local touching = query(world, size + Vector3.new(gap, gap, gap), { sp.colliders, sp.attached }, ignore)
 	if #touching == 0 then
 		return false, "It must rest against the ship"
 	end
-	-- 5. players
+	-- 4. players
 	local characters = {}
 	for _, plr in Players:GetPlayers() do
 		if plr.Character then

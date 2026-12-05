@@ -9,7 +9,7 @@ Outputs (all regenerated every run - this script is the source of truth for the 
   assets/ships/steamship/steamship.glb       textured import file -> real MeshParts (Open Cloud upload / Import 3D)
   assets/ships/steamship/manifest.json       piece names, sizes, triangle counts, texture assignments
   src/shared/Ships/Steamship/Mesh.luau       quantized visual geometry (client EditableMesh fallback, untextured)
-  src/shared/Ships/Steamship/Layout.luau     collision volumes, anchors and no-placement zones
+  src/shared/Ships/Steamship/Layout.luau     collision volumes, ladder climb volumes and anchors
 
 Design (v2, after owner review "not detailed enough / not the reference's shape or texture"): follow
 "Steamboat reference.png" closely - a deep, chunky harbour tug with a strong sheer sweeping up to a tall flared bow, a
@@ -54,6 +54,10 @@ STAIR = dict(w=5.0, z_top=14.5, z_bot=23.0)
 FUNNEL = dict(z=9.0, r=2.5, top=31.0, rake=0.06)
 LADDER_Z = (-8.0, 17.0)                                  # hull ladders (both sides)
 DH_LADDER_Z = 12.6                                       # side ladder up the deckhouse (starboard)
+TRANSOM_INNER_Z = STERN_Z - BW_T - 0.06                  # inner face of the stern (transom) bulwark
+SAMSON = dict(z=-30.5, top=14.5)
+HELM_WHEEL_CENTER = (0.0, 13.55 + 3.35, -0.6)               # helm wheel hub (wheelhouse floor + 3.35)                         # forestay post on the foredeck
+LADDER_STANDOFF = 0.75                                   # hull ladders: rung line this far outboard of the hull
 
 
 def smooth(t):
@@ -114,6 +118,43 @@ def hull_x_at(z, y):
     return best[0]
 
 
+def hull_x_exact(z, y):
+    """Hull skin half-width at height y, by bisection on the section parameter (smooth, for surface-hugging details)."""
+    if y >= deck_y(z) - 0.75:
+        return half_beam(z)
+    lo, hi = 0.0, 1.0
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        if hull_side(z, mid)[1] < y:
+            lo = mid
+        else:
+            hi = mid
+    return hull_side(z, (lo + hi) / 2)[0]
+
+
+NAME_DROP = 2.4          # the bow name sits this far below the deck edge, following the sheer
+NAME_Z = (-31.0, -16.5)  # the stretch of bow it may use (forward of the fender at z -15)
+
+
+def name_line():
+    """Starboard bow name line: hull-surface frames (position + outward normal) every 0.5 studs, for per-letter
+    placement at runtime. The letters then hug the curved, flared bow instead of a flat board cutting through it."""
+    out = []
+    z = NAME_Z[0]
+    while z <= NAME_Z[1] + 1e-6:
+        y = deck_y(z) - NAME_DROP
+        x = hull_x_exact(z, y)
+        dxdz = (hull_x_exact(z + 0.2, deck_y(z + 0.2) - NAME_DROP) - hull_x_exact(z - 0.2, deck_y(z - 0.2) - NAME_DROP)) / 0.4
+        dxdy = (hull_x_exact(z, y + 0.2) - hull_x_exact(z, y - 0.2)) / 0.4
+        n = Vector((1.0, -dxdy, -dxdz)).normalized()
+        p = Vector((x, y, z)) + n * 0.07
+        yaw = math.degrees(math.atan2(-n.x, -n.z))
+        pitch = math.degrees(math.asin(max(-1.0, min(1.0, n.y))))
+        out.append(dict(pos=(p.x, p.y, p.z), yaw=yaw, pitch=pitch))
+        z += 0.5
+    return out
+
+
 # ---------------------------------------------------------------------------------------------------------------
 # Materials: (sRGB tint, roughness, metallic, Roblox material, reflectance) + texture (file stem, studs per tile)
 
@@ -140,7 +181,7 @@ def materials():
     m("DeckhouseWhite", (214, 208, 192), 0.7, 0.0, "SmoothPlastic")
     m("WheelhouseWood", (128, 88, 56), 0.8, 0.0, "WoodPlanks")
     m("WoodDark", (74, 50, 34), 0.8, 0.0, "Wood")
-    m("Glass", (40, 54, 60), 0.1, 0.0, "Glass", 0.25, transparency=0.4)
+    m("Glass", (120, 140, 146), 0.05, 0.0, "Glass", 0.15, transparency=0.72)  # clear enough to steer through
     m("Iron", (40, 40, 42), 0.6, 0.6, "Metal")
     m("FunnelBlack", (30, 30, 32), 0.7, 0.2, "SmoothPlastic")
     m("FunnelRed", (164, 42, 30), 0.7, 0.0, "SmoothPlastic")
@@ -512,19 +553,20 @@ def build_wheelhouse():
     K.sphere("MastLamp", (0, 31.7, 3.6), 0.26, "LampGlow", segs=(10, 6))
     for side in (-1, 1):
         tube("MastStay", [(0, 30.5, 3.6), (side * (x + 0.4), y1 + 0.45, z1 + 0.3)], 0.03, "RailMetal", sides=4)
-    tube("Forestay", [(0, 30.5, 3.6), (0, bulwark_top(BOW_Z + 1.0), BOW_Z + 1.2)], 0.03, "RailMetal", sides=4)
+    tube("Forestay", [(0, 30.5, 3.6), (0, SAMSON["top"] + 0.4, SAMSON["z"])], 0.03, "RailMetal", sides=4)
     cyl("Bell", (0, win1 + 0.9, z0 - 0.55), "y", 0.32, 0.45, "Brass", sides=12)
     obox("BellBracket", (0, win1 + 1.25, z0 - 0.35), (0.12, 0.12, 0.5), "Iron")
     obox("HelmPedestal", (0, y0 + 1.5, -0.3), (0.8, 3.0, 0.8), "WoodDark")
     obox("HelmPedestalCap", (0, y0 + 3.05, -0.3), (1.0, 0.2, 1.0), "Brass")
+    # Sized for a first-person captain: the wheel's top sits below eye level, so the bow shows through the window.
     wheel = []
-    wc = (0, y0 + 3.85, -0.6)
-    wheel.append(torus("HelmRim", wc, "z", 1.3, 0.11, ["WoodDark"], segs=28, sides=8))
-    wheel.append(cyl("HelmHub", wc, "z", 0.32, 0.45, "Brass", sides=12))
+    wc = HELM_WHEEL_CENTER
+    wheel.append(torus("HelmRim", wc, "z", 1.0, 0.09, ["WoodDark"], segs=28, sides=8))
+    wheel.append(cyl("HelmHub", wc, "z", 0.26, 0.4, "Brass", sides=12))
     for k in range(8):
         a = 2 * math.pi * k / 8
-        p0 = (wc[0] + math.cos(a) * 0.3, wc[1] + math.sin(a) * 0.3, wc[2])
-        p1 = (wc[0] + math.cos(a) * 1.8, wc[1] + math.sin(a) * 1.8, wc[2])
+        p0 = (wc[0] + math.cos(a) * 0.24, wc[1] + math.sin(a) * 0.24, wc[2])
+        p1 = (wc[0] + math.cos(a) * 1.35, wc[1] + math.sin(a) * 1.35, wc[2])
         wheel.append(tube("HelmSpoke", [p0, p1], 0.085, "WoodDark", sides=6))
     cyl("HelmPlate", (0, y0 + 0.03, 1.7), "y", 1.1, 0.06, "Brass", sides=18)
     cyl("TelegraphColumn", (2.6, y0 + 1.4, -1.0), "y", 0.22, 2.8, "Brass", sides=10)
@@ -587,12 +629,23 @@ def build_stair():
             tube("StairPost", [(side * (w / 2 + 0.05), y, z), (side * (w / 2 + 0.05), y + 3.0, z)], 0.08, "RailMetal")
 
 
+def build_transom():
+    """Stern bulwark across the transom (v2 left the stern open above the deck: only an invisible wall stood there)."""
+    b, bt = half_beam(STERN_Z), bulwark_top(STERN_Z)
+    zc = STERN_Z - BW_T / 2
+    obox("TransomBulwark", (0, (DECK - 0.1 + bt - 0.15) / 2, zc), (2 * (b + 0.22), bt - 0.15 - DECK + 0.1, BW_T), "HullPaint")
+    obox("TransomLining", (0, (DECK + bt - 0.15) / 2, TRANSOM_INNER_Z + 0.03), (2 * (b - BW_T), bt - 0.15 - DECK, 0.06), "BulwarkInner")
+    obox("TransomCap", (0, bt - 0.07, zc + 0.05), (2 * (b + 0.32), 0.2, BW_T + 0.35), "CapRail")
+    for x in (-6.0, -2.0, 2.0, 6.0):
+        obox("BulwarkStay", (x, DECK + (bt - DECK) / 2, TRANSOM_INNER_Z - 0.12), (0.3, bt - DECK - 0.1, 0.22), "BulwarkInner")
+
+
 def build_fittings():
     for z in LADDER_Z:
         b = half_beam(z)
         bt = bulwark_top(z)
         for side in (-1, 1):
-            xo = side * (b + 0.75)
+            xo = side * (b + LADDER_STANDOFF)
             for dz in (-0.8, 0.8):
                 pts = [(xo, -3.6, z + dz), (xo, bt + 0.9, z + dz), (side * (b + 0.1), bt + 1.25, z + dz), (side * (b - 0.9), bt + 0.5, z + dz)]
                 tube("LadderRail", pts, 0.1, "RailMetal")
@@ -604,7 +657,7 @@ def build_fittings():
                 hx = hull_x_at(z, yb)
                 for dz in (-0.8, 0.8):
                     tube("LadderBracket", [(xo, yb, z + dz), (side * (hx + 0.02), yb, z + dz)], 0.07, "RailMetal")
-    for z in (-21.0, -1.5, 6.5, 24.0):
+    for z in (-15.0, -1.5, 6.5, 24.0):  # the forward fender sits clear of the bow name
         for side in (-1, 1):
             hx = hull_x_at(z, 3.4)
             c = (side * (hx + 0.55), 3.4, z)
@@ -623,18 +676,32 @@ def build_fittings():
         for side in (-1, 1):
             h = bulwark_top(z) - deck_y(z)
             obox("BulwarkStay", (side * (b - BW_T - 0.1), deck_y(z) + h / 2, z), (0.22, h - 0.1, 0.3), "BulwarkInner")
-    tube("Flagstaff", [(0, bulwark_top(STERN_Z) - 0.5, STERN_Z - 0.2), (0, bulwark_top(STERN_Z) + 8.0, STERN_Z + 0.4)], 0.1, "WoodDark", sides=6)
+    build_transom()
+    # Stern flag: the staff stands on the deck and is clamped to the inside of the transom bulwark (v2 had it hanging in
+    # the air behind an open stern).
+    bt = bulwark_top(STERN_Z)
+    fz = TRANSOM_INNER_Z - 0.22
+    obox("FlagstaffFoot", (0, DECK + 0.15, fz), (0.7, 0.3, 0.7), "Iron")
+    cyl("Flagstaff", (0, (DECK + bt + 7.6) / 2, fz), "y", 0.12, bt + 7.6 - DECK, "WoodDark", sides=8)
+    for yb in (DECK + 1.2, bt - 0.4):
+        obox("FlagstaffClamp", (0, yb, (fz + TRANSOM_INNER_Z) / 2), (0.36, 0.2, TRANSOM_INNER_Z - fz + 0.1), "Iron")
+    K.sphere("FlagstaffTruck", (0, bt + 7.7, fz), 0.17, "Brass", segs=(8, 5))
     flag = bmesh.new()
-    fy = bulwark_top(STERN_Z) + 7.4
-    fz = STERN_Z + 0.45
-    pts = ((0, fy, fz), (0, fy - 1.8, fz), (0, fy - 0.9, fz + 2.8))
+    fy = bt + 7.4
+    pts = ((0, fy, fz + 0.1), (0, fy - 1.8, fz + 0.1), (0, fy - 0.9, fz + 2.9))
     v = [flag.verts.new(V(*p)) for p in pts]
     flag.faces.new(v)
     w = [flag.verts.new(V(*p)) for p in pts]
     flag.faces.new(list(reversed(w)))
     K.mesh_object("Flag", flag, "Flag", 10)
-    tube("Jackstaff", [(0, bulwark_top(BOW_Z + 0.8) - 0.2, BOW_Z + 0.9), (0, bulwark_top(BOW_Z + 0.8) + 3.0, BOW_Z + 0.6)], 0.07, "WoodDark", sides=6)
-    obox("StemBand", (0, deck_y(BOW_Z) + 2.4, BOW_Z + 0.15), (0.5, 5.0, 0.5), "Brass")
+    # Forestay post on the foredeck (v2 hung the forestay on a thin jackstaff perched on the stem tip, which read as a
+    # floating stick): a stout iron post standing on the deck, with a cap and a crosstree.
+    zp, yp, top = SAMSON["z"], deck_y(SAMSON["z"]), SAMSON["top"]
+    obox("SamsonBase", (0, yp + 0.15, zp), (1.5, 0.3, 1.5), "Iron")
+    cyl("SamsonPost", (0, (yp + top) / 2, zp), "y", 0.42, top - yp, "Iron", sides=14)
+    cyl("SamsonCap", (0, top + 0.1, zp), "y", 0.55, 0.2, "Iron", sides=14)
+    tube("SamsonCrosstree", [(-1.1, top - 1.2, zp), (1.1, top - 1.2, zp)], 0.11, "Iron", sides=8)
+    obox("SamsonEye", (0, top + 0.35, zp), (0.12, 0.3, 0.3), "Iron")
     for side in (-1, 1):
         z = -31.5
         y = deck_y(z) - 1.6
@@ -646,7 +713,7 @@ def build_fittings():
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# Collision, anchors, zones (exported to Layout.luau)
+# Collision and anchors (exported to Layout.luau)
 
 C_DECK = (150, 112, 76)
 C_HULL = (52, 52, 56)
@@ -687,7 +754,7 @@ def colliders():
             yaw = math.degrees(math.atan2(dx, dz))
             add("Bulwark", ((x0 + x1) / 2, (bottom + top) / 2, (z0 + z1) / 2), (BW_T, top - bottom, length), "Wall", "SmoothPlastic", C_INNER, yaw=yaw)
     bs = half_beam(STERN_Z - 0.3)
-    add("BulwarkTransom", (0, (DECK + bulwark_top(STERN_Z)) / 2, STERN_Z - 0.55), (2 * bs, bulwark_top(STERN_Z) - DECK, BW_T), "Wall", "SmoothPlastic", C_INNER)
+    add("BulwarkTransom", (0, (DECK + bulwark_top(STERN_Z)) / 2, TRANSOM_INNER_Z + BW_T / 2), (2 * bs, bulwark_top(STERN_Z) - DECK, BW_T), "Wall", "SmoothPlastic", C_INNER)
     x, z0, z1, top = DH["x"], DH["z0"], DH["z1"], DH["top"]
     h = top - DECK
     add("Deckhouse", (0, DECK + h / 2, z1 / 2), (2 * x, h, z1), "Deck", "SmoothPlastic", C_WHITE)
@@ -724,11 +791,16 @@ def colliders():
         "Structure", "SmoothPlastic", C_IRON, shape="Cylinder", roll=90)
     zt, zb = STAIR["z_top"], STAIR["z_bot"]
     add("Stair", (0, (DECK + top) / 2, (zt + zb) / 2), (STAIR["w"], top - DECK, zb - zt), "Stair", "Wood", C_WOOD, cls="WedgePart", yaw=180)
+    # Ladders are climb VOLUMES, not collision: a thin non-colliding slab on the rung line. The client's LadderController
+    # climbs them (ShipBuilder tags them "Ladder"; the climber faces -X for starboard ladders, +X for port).
     for i, z in enumerate(LADDER_Z):
         b = half_beam(z)
+        y0, y1 = -3.6, bulwark_top(z) + 0.3
         for side, tag in ((-1, "Port"), (1, "Starboard")):
-            add("Ladder%s%d" % (tag, i + 1), (side * (b + 1.2), 3.0, z), (2, 14, 2), "Ladder", "Metal", C_IRON, cls="TrussPart")
-    add("DeckhouseLadder", (x + 1.0, DECK + 4.0, DH_LADDER_Z), (2, 8, 2), "Ladder", "Metal", C_IRON, cls="TrussPart")
+            add("Ladder%s%d" % (tag, i + 1), (side * (b + LADDER_STANDOFF), (y0 + y1) / 2, z), (0.3, y1 - y0, 1.8), "Ladder", "Metal", C_IRON)
+    add("DeckhouseLadder", (x + 0.45, (DECK + top + 0.6) / 2, DH_LADDER_Z), (0.3, top + 0.6 - DECK, 1.6), "Ladder", "Metal", C_IRON)
+    yp = deck_y(SAMSON["z"])
+    add("SamsonPost", (0, (yp + SAMSON["top"]) / 2, SAMSON["z"]), (1.1, SAMSON["top"] - yp, 1.1), "Structure", "Metal", C_IRON)
     for (bx, bz) in ((4.6, -27.0), (-4.6, -27.0), (8.2, 29.0), (-8.2, 29.0)):
         add("Bitt", (bx, deck_y(bz) + 0.8, bz), (1.1, 1.6, 2.5), "Structure", "Metal", C_IRON)
     return cs
@@ -737,9 +809,9 @@ def colliders():
 def anchors():
     a = {}
     wy0 = WH["y0"]
-    a["HelmStand"] = dict(pos=(0, wy0 + 3.05, 1.7))
-    a["HelmWheel"] = dict(pos=(0, wy0 + 3.85, -0.6))
-    a["HelmPrompt"] = dict(pos=(0, wy0 + 2.5, 1.2))
+    a["HelmStand"] = dict(pos=(0, wy0 + 3.05, 2.2))
+    a["HelmWheel"] = dict(pos=HELM_WHEEL_CENTER)
+    a["HelmPrompt"] = dict(pos=HELM_WHEEL_CENTER)  # on the hub: first-person prompts only show when in view
     a["Dashboard"] = dict(pos=(0, wy0 + 1.8, -1.59), yaw=180)
     a["FurnaceMouth"] = dict(pos=(0, DECK + 2.5, DH["z0"] - 1.4))
     a["SmokeOutlet"] = dict(pos=(0, FUNNEL["top"] - 0.4, funnel_z(FUNNEL["top"])))
@@ -751,12 +823,9 @@ def anchors():
     a["BowSprayStarboard"] = dict(pos=(1.4, 0.3, BOW_Z + 4.5))
     a["WakePort"] = dict(pos=(-6.2, 0.08, STERN_Z - 3.0))
     a["WakeStarboard"] = dict(pos=(6.2, 0.08, STERN_Z - 3.0))
-    zn = -24.0
-    yn = deck_y(zn) - 2.4
-    xn = hull_x_at(zn, yn)
-    slope = math.degrees(math.atan2(half_beam(zn - 1.0) - half_beam(zn + 1.0), 2.0))
-    a["NameStarboard"] = dict(pos=(xn + 0.12, yn, zn), yaw=-90 - slope)
-    a["NamePort"] = dict(pos=(-xn - 0.12, yn, zn), yaw=90 + slope)
+    # Bow name: a line of hull-surface frames; the client lays one letter per frame stretch (port is mirrored).
+    for k, f in enumerate(name_line()):
+        a["NameLine%02d" % (k + 1)] = f
     a["NameStern"] = dict(pos=(0, deck_y(STERN_Z) - 1.0, STERN_Z + 0.08), yaw=180)
     spawns = [(-5, -20), (5, -20), (0, -24), (-6, 28), (6, 28), (0, 30.5)]
     for i, (sx, sz) in enumerate(spawns):
@@ -767,25 +836,6 @@ def anchors():
             a["Ladder%s%dTop" % (tag, i + 1)] = dict(pos=(side * (b - 2.6), deck_y(z) + 3.0, z))
             a["Ladder%s%dBase" % (tag, i + 1)] = dict(pos=(side * (b + 2.4), -0.5, z))
     return a
-
-
-def zones():
-    zs = []
-    wy0 = WH["y0"]
-    zs.append(dict(name="Helm", pos=(0, wy0 + 3.0, 0.4), size=(4.6, 6.0, 4.6)))
-    for side, tag in ((-1, "Port"), (1, "Starboard")):
-        zs.append(dict(name="WheelhouseDoor" + tag, pos=(side * sum(WH_DOOR) / 2, wy0 + 3.0, WH["z1"] + 0.4), size=(3.2, 6.0, 3.2)))
-    zs.append(dict(name="FurnaceMouth", pos=(0, DECK + 2.5, DH["z0"] - 4.2), size=(5.0, 5.0, 4.4)))
-    zs.append(dict(name="Stair", pos=(0, (DECK + DH["top"]) / 2 + 0.5, (STAIR["z_top"] + STAIR["z_bot"]) / 2), size=(5.8, 9.0, STAIR["z_bot"] - STAIR["z_top"] + 1.4)))
-    zs.append(dict(name="StairFoot", pos=(0, DECK + 2.0, STAIR["z_bot"] + 1.6), size=(5.8, 4.0, 3.2)))
-    zs.append(dict(name="StairHead", pos=(0, DH["top"] + 2.5, STAIR["z_top"] - 1.4), size=(5.8, 5.0, 2.8)))
-    zs.append(dict(name="DeckhouseLadder", pos=(DH["x"] + 1.4, DECK + 2.0, DH_LADDER_Z), size=(3.0, 4.0, 3.0)))
-    zs.append(dict(name="DeckhouseLadderHead", pos=(DH["x"] - 1.2, DH["top"] + 2.5, DH_LADDER_Z), size=(2.6, 5.0, 3.0)))
-    for i, z in enumerate(LADDER_Z):
-        b = half_beam(z)
-        for side, tag in ((-1, "Port"), (1, "Starboard")):
-            zs.append(dict(name="Ladder%s%d" % (tag, i + 1), pos=(side * (b - 1.6), deck_y(z) + 2.5, z), size=(3.4, 5.0, 3.6)))
-    return zs
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -842,7 +892,7 @@ def main():
         ShipName=SHIP, DeckHeight=DECK, Length=STERN_Z - BOW_Z, Beam=2 * HB, BowZ=BOW_Z, SternZ=STERN_Z,
         BridgeDeckHeight=DH["top"], BoundsSize=(2 * HB + 3, 38.0, STERN_Z - BOW_Z + 2), BoundsCenter=(0, 13.0, (STERN_Z + BOW_Z) / 2),
     )
-    X.write_layout_luau(os.path.join(ROOT, "src", "shared", "Ships", "Steamship", "Layout.luau"), SHIP, colliders(), anchors(), zones(), extra)
+    X.write_layout_luau(os.path.join(ROOT, "src", "shared", "Ships", "Steamship", "Layout.luau"), SHIP, colliders(), anchors(), [], extra)  # no reserved zones: lash anywhere
     man = X.write_manifest_json(pieces, os.path.join(out_dir, "manifest.json"), dict(ship=SHIP, triangles=tris, textures=TEXTURES))
     X.export_glb(pieces, os.path.join(out_dir, "steamship.glb"))
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out_dir, "steamship.blend"))

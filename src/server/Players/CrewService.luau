@@ -1,7 +1,6 @@
 --!strict
--- Puts every character aboard the ship (spawn and respawn), assigns collision groups, and handles the ladder
--- "Climb Aboard" fallback for swimmers (the trusses also allow ordinary climbing).
-local CollectionService = game:GetService("CollectionService")
+-- Puts every character aboard the ship (spawn and respawn) and assigns collision groups. Ladders are climbed
+-- physically on the client (LadderController); there is no teleport.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -14,7 +13,6 @@ local getShip: () -> Model? = function()
 	return nil
 end
 local spawnCursor = 0
-local climbAt: { [Player]: number } = {}
 
 local function spawnAnchors(ship: Model): { CFrame }
 	local def = ShipDefinitions.get(ship:GetAttribute("ShipId") :: string?)
@@ -60,35 +58,6 @@ local function onCharacter(player: Player, character: Model)
 	task.defer(placeAboard, character)
 end
 
-local function onClimbPrompt(prompt: ProximityPrompt, player: Player)
-	local ladder = prompt:GetAttribute("Ladder") :: string?
-	local ship = prompt:FindFirstAncestorWhichIsA("Model")
-	if not ladder or not ship or not CollectionService:HasTag(ship, "Ship") then
-		return
-	end
-	local now = os.clock()
-	if now - (climbAt[player] or 0) < 1 then
-		return
-	end
-	climbAt[player] = now
-	local character = player.Character
-	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	local sroot = ship.PrimaryPart
-	if not root or not humanoid or humanoid.Health <= 0 or not sroot then
-		return
-	end
-	local def = ShipDefinitions.get(ship:GetAttribute("ShipId") :: string?)
-	local base = sroot.CFrame * def.Layout.Anchors[ladder .. "Base"]
-	local top = sroot.CFrame * def.Layout.Anchors[ladder .. "Top"]
-	if (root.Position - base.Position).Magnitude > 16 + Config.Interaction.ServerReachSlack then
-		return
-	end
-	local inward = (top.Position - base.Position) * Vector3.new(1, 0, 1)
-	character:PivotTo(CFrame.lookAt(top.Position, top.Position + inward))
-	root.AssemblyLinearVelocity = sroot:GetVelocityAtPosition(top.Position)
-end
-
 function CrewService.start(shipProvider: () -> Model?)
 	getShip = shipProvider
 	Players.PlayerAdded:Connect(function(player)
@@ -103,22 +72,6 @@ function CrewService.start(shipProvider: () -> Model?)
 		if player.Character then
 			onCharacter(player, player.Character)
 		end
-	end
-	Players.PlayerRemoving:Connect(function(player)
-		climbAt[player] = nil
-	end)
-	local function bind(ship: Instance)
-		for _, d in ship:GetDescendants() do
-			if d:IsA("ProximityPrompt") and d.Name == "ClimbPrompt" then
-				d.Triggered:Connect(function(player)
-					onClimbPrompt(d, player)
-				end)
-			end
-		end
-	end
-	CollectionService:GetInstanceAddedSignal("Ship"):Connect(bind)
-	for _, ship in CollectionService:GetTagged("Ship") do
-		bind(ship)
 	end
 end
 

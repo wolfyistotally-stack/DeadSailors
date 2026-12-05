@@ -1,0 +1,1247 @@
+{
+ "version": 1,
+ "assets": {
+  "rock_a": [
+   {
+    "name": "Rock",
+    "mesh": "rock_a__Rock",
+    "center": [
+     0.2093,
+     2.267,
+     -0.1476
+    ],
+    "size": [
+     10.1707,
+     5.7341,
+     9.3705
+    ],
+    "color": [
+     112,
+     108,
+     102
+    ],
+    "material": "Rock",
+    "triangles": 320
+   }
+  ],
+  "rock_b": [
+   {
+    "name": "Rock",
+    "mesh": "rock_b__Rock",
+    "center": [
+     -0.0554,
+     1.6747,
+     0.2593
+    ],
+    "size": [
+     12.7866,
+     4.5495,
+     8.2302
+    ],
+    "color": [
+     112,
+     108,
+     102
+    ],
+    "material": "Rock",
+    "triangles": 320
+   }
+  ],
+  "rock_c": [
+   {
+    "name": "Rock",
+    "mesh": "rock_c__Rock",
+    "center": [
+     0.1333,
+     2.5952,
+     -0.0223
+    ],
+    "size": [
+     9.5991,
+     6.3905,
+     9.0934
+    ],
+    "color": [
+     112,
+     108,
+     102
+    ],
+    "material": "Rock",
+    "triangles": 320
+   }
+  ],
+  "palm": [
+   {
+    "name": "PalmBark",
+    "mesh": "palm__PalmBark",
+    "center": [
+     1.0735,
+     8.9512,
+     0.3879
+    ],
+    "size": [
+     3.9639,
+     18.2442,
+     2.6457
+    ],
+    "color": [
+     122,
+     100,
+     72
+    ],
+    "material": "Wood",
+    "triangles": 144
+   },
+   {
+    "name": "PalmLeaves",
+    "mesh": "palm__PalmLeaves",
+    "center": [
+     3.2393,
+     16.5386,
+     1.633
+    ],
+    "size": [
+     16.7481,
+     3.5955,
+     17.5245
+    ],
+    "color": [
+     86,
+     118,
+     62
+    ],
+    "material": "SmoothPlastic",
+    "triangles": 432
+   }
+  ],
+  "tree_broad": [
+   {
+    "name": "Bark",
+    "mesh": "tree_broad__Bark",
+    "center": [
+     0.6546,
+     6.9228,
+     0.1211
+    ],
+    "size": [
+     8.0053,
+     14.0813,
+     7.8303
+    ],
+    "color": [
+     92,
+     72,
+     54
+    ],
+    "material": "Wood",
+    "triangles": 216
+   },
+   {
+    "name": "Leaves",
+    "mesh": "tree_broad__Leaves",
+    "center": [
+     0.4306,
+     15.8381,
+     -0.1992
+    ],
+    "size": [
+     16.9417,
+     13.9566,
+     16.0097
+    ],
+    "color": [
+     74,
+     96,
+     58
+    ],
+    "material": "SmoothPlastic",
+    "triangles": 560
+   }
+  ],
+  "tree_pine": [
+   {
+    "name": "Bark",
+    "mesh": "tree_pine__Bark",
+    "center": [
+     0.0,
+     10.5,
+     0.0
+    ],
+    "size": [
+     1.6,
+     21.0,
+     1.6
+    ],
+    "color": [
+     92,
+     72,
+     54
+    ],
+    "material": "Wood",
+    "triangles": 48
+   },
+   {
+    "name": "PineLeaves",
+    "mesh": "tree_pine__PineLeaves",
+    "center": [
+     0.0,
+     11.5,
+     -0.5
+    ],
+    "size": [
+     12.7442,
+     19.7,
+     12.4
+    ],
+    "color": [
+     52,
+     74,
+     56
+    ],
+    "material": "SmoothPlastic",
+    "triangles": 180
+   }
+  ],
+  "tree_dead": [
+   {
+    "name": "DeadWood",
+    "mesh": "tree_dead__DeadWood",
+    "center": [
+     -0.6376,
+     7.9521,
+     -0.3199
+    ],
+    "size": [
+     10.2355,
+     16.1528,
+     10.03
+    ],
+    "color": [
+     70,
+     62,
+     56
+    ],
+    "material": "Wood",
+    "triangles": 340
+   }
+  ],
+  "bush": [
+   {
+    "name": "Leaves",
+    "mesh": "bush__Leaves",
+    "center": [
+     -0.5176,
+     1.9533,
+     -0.3872
+    ],
+    "size": [
+     5.2358,
+     3.9067,
+     4.562
+    ],
+    "color": [
+     74,
+     96,
+     58
+    ],
+    "material": "SmoothPlastic",
+    "triangles": 320
+   }
+  ],
+  "coral_branch": [
+   {
+    "name": "Coral",
+    "mesh": "coral_branch__Coral",
+    "center": [
+     0.4292,
+     2.2822,
+     -0.2935
+    ],
+    "size": [
+     5.8085,
+     4.8617,
+     5.0724
+    ],
+    "color": [
+     206,
+     110,
+     96
+    ],
+    "material": "Slate",
+    "triangles": 756
+   }
+  ],
+  "coral_fan": [
+   {
+    "name": "Coral",
+    "mesh": "coral_fan__Coral",
+    "center": [
+     0.0,
+     2.0663,
+     0.0
+    ],
+    "size": [
+     7.9889,
+     4.1325,
+     0.8
+    ],
+    "color": [
+     206,
+     110,
+     96
+    ],
+    "material": "Slate",
+    "triangles": 108
+   }
+  ],
+  "coral_brain": [
+   {
+    "name": "Coral",
+    "mesh": "coral_brain__Coral",
+    "center": [
+     0.0731,
+     1.7796,
+     0.0358
+    ],
+    "size": [
+     4.8901,
+     1.7591,
+     4.8556
+    ],
+    "color": [
+     206,
+     110,
+     96
+    ],
+    "material": "Slate",
+    "triangles": 320
+   }
+  ],
+  "crystal_cluster": [
+   {
+    "name": "Crystal",
+    "mesh": "crystal_cluster__Crystal",
+    "center": [
+     0.7419,
+     2.8286,
+     -0.0461
+    ],
+    "size": [
+     5.1329,
+     7.6818,
+     5.1375
+    ],
+    "color": [
+     176,
+     120,
+     255
+    ],
+    "material": "Glass",
+    "triangles": 198
+   }
+  ],
+  "crystal_spire": [
+   {
+    "name": "Crystal",
+    "mesh": "crystal_spire__Crystal",
+    "center": [
+     -0.0325,
+     4.8627,
+     -0.0274
+    ],
+    "size": [
+     4.865,
+     12.0849,
+     5.0202
+    ],
+    "color": [
+     176,
+     120,
+     255
+    ],
+    "material": "Glass",
+    "triangles": 110
+   }
+  ],
+  "iceberg_a": [
+   {
+    "name": "Ice",
+    "mesh": "iceberg_a__Ice",
+    "center": [
+     -1.6502,
+     1.1759,
+     0.5259
+    ],
+    "size": [
+     49.2335,
+     28.1725,
+     38.6788
+    ],
+    "color": [
+     196,
+     226,
+     240
+    ],
+    "material": "Glacier",
+    "triangles": 320
+   }
+  ],
+  "iceberg_b": [
+   {
+    "name": "Ice",
+    "mesh": "iceberg_b__Ice",
+    "center": [
+     0.0673,
+     6.2855,
+     -0.7069
+    ],
+    "size": [
+     25.9897,
+     40.9179,
+     19.3616
+    ],
+    "color": [
+     196,
+     226,
+     240
+    ],
+    "material": "Glacier",
+    "triangles": 320
+   }
+  ],
+  "obsidian_shard": [
+   {
+    "name": "Obsidian",
+    "mesh": "obsidian_shard__Obsidian",
+    "center": [
+     1.0771,
+     3.6792,
+     -1.0175
+    ],
+    "size": [
+     8.0037,
+     9.5797,
+     6.7589
+    ],
+    "color": [
+     24,
+     20,
+     30
+    ],
+    "material": "Glass",
+    "triangles": 108
+   }
+  ],
+  "bone_rib": [
+   {
+    "name": "Bone",
+    "mesh": "bone_rib__Bone",
+    "center": [
+     6.1595,
+     12.167,
+     0.0
+    ],
+    "size": [
+     14.4353,
+     25.0683,
+     3.2
+    ],
+    "color": [
+     214,
+     204,
+     178
+    ],
+    "material": "Limestone",
+    "triangles": 160
+   }
+  ],
+  "bone_vertebra": [
+   {
+    "name": "Bone",
+    "mesh": "bone_vertebra__Bone",
+    "center": [
+     0.0,
+     2.7386,
+     0.0
+    ],
+    "size": [
+     11.1019,
+     10.6773,
+     4.0
+    ],
+    "color": [
+     214,
+     204,
+     178
+    ],
+    "material": "Limestone",
+    "triangles": 160
+   }
+  ],
+  "leviathan_skull": [
+   {
+    "name": "Bone",
+    "mesh": "leviathan_skull__Bone",
+    "center": [
+     0.0,
+     11.1936,
+     1.991
+    ],
+    "size": [
+     32.0,
+     24.8607,
+     56.018
+    ],
+    "color": [
+     214,
+     204,
+     178
+    ],
+    "material": "Limestone",
+    "triangles": 680
+   },
+   {
+    "name": "Socket",
+    "mesh": "leviathan_skull__Socket",
+    "center": [
+     0.0,
+     13.0,
+     -2.0
+    ],
+    "size": [
+     25.04,
+     8.4,
+     9.24
+    ],
+    "color": [
+     26,
+     22,
+     20
+    ],
+    "material": "SmoothPlastic",
+    "triangles": 336
+   }
+  ],
+  "skull": [
+   {
+    "name": "Bone",
+    "mesh": "skull__Bone",
+    "center": [
+     0.0,
+     0.6225,
+     0.0375
+    ],
+    "size": [
+     0.935,
+     1.045,
+     1.125
+    ],
+    "color": [
+     214,
+     204,
+     178
+    ],
+    "material": "Limestone",
+    "triangles": 276
+   },
+   {
+    "name": "Socket",
+    "mesh": "skull__Socket",
+    "center": [
+     -0.0,
+     0.6,
+     -0.42
+    ],
+    "size": [
+     0.6252,
+     0.26,
+     0.26
+    ],
+    "color": [
+     26,
+     22,
+     20
+    ],
+    "material": "SmoothPlastic",
+    "triangles": 72
+   }
+  ],
+  "bone_pile": [
+   {
+    "name": "Bone",
+    "mesh": "bone_pile__Bone",
+    "center": [
+     0.0112,
+     0.45,
+     -0.049
+    ],
+    "size": [
+     2.9647,
+     0.81,
+     3.1048
+    ],
+    "color": [
+     214,
+     204,
+     178
+    ],
+    "material": "Limestone",
+    "triangles": 260
+   }
+  ],
+  "idol": [
+   {
+    "name": "Stone",
+    "mesh": "idol__Stone",
+    "center": [
+     0.0013,
+     1.4523,
+     -0.0286
+    ],
+    "size": [
+     2.5826,
+     2.9047,
+     1.4573
+    ],
+    "color": [
+     76,
+     84,
+     78
+    ],
+    "material": "Slate",
+    "triangles": 654
+   },
+   {
+    "name": "Glyph",
+    "mesh": "idol__Glyph",
+    "center": [
+     0.0,
+     2.42,
+     -0.55
+    ],
+    "size": [
+     0.5386,
+     0.16,
+     0.16
+    ],
+    "color": [
+     120,
+     255,
+     200
+    ],
+    "material": "Neon",
+    "triangles": 72
+   }
+  ],
+  "anchor": [
+   {
+    "name": "Iron",
+    "mesh": "anchor__Iron",
+    "center": [
+     0.0,
+     3.502,
+     0.0
+    ],
+    "size": [
+     5.3532,
+     7.2039,
+     4.2
+    ],
+    "color": [
+     60,
+     56,
+     54
+    ],
+    "material": "CorrodedMetal",
+    "triangles": 332
+   }
+  ],
+  "monolith_dagon": [
+   {
+    "name": "Stone",
+    "mesh": "monolith_dagon__Stone",
+    "center": [
+     0.0444,
+     30.0,
+     0.0014
+    ],
+    "size": [
+     16.2971,
+     60.0,
+     5.6905
+    ],
+    "color": [
+     76,
+     84,
+     78
+    ],
+    "material": "Slate",
+    "triangles": 40
+   },
+   {
+    "name": "StoneLight",
+    "mesh": "monolith_dagon__StoneLight",
+    "center": [
+     0.4392,
+     27.566,
+     0.0
+    ],
+    "size": [
+     14.9673,
+     40.888,
+     7.24
+    ],
+    "color": [
+     112,
+     118,
+     106
+    ],
+    "material": "Slate",
+    "triangles": 6160
+   },
+   {
+    "name": "Glyph",
+    "mesh": "monolith_dagon__Glyph",
+    "center": [
+     -0.4937,
+     54.0,
+     0.0
+    ],
+    "size": [
+     8.6279,
+     4.35,
+     5.49
+    ],
+    "color": [
+     120,
+     255,
+     200
+    ],
+    "material": "Neon",
+    "triangles": 648
+   }
+  ],
+  "colossus": [
+   {
+    "name": "Stone",
+    "mesh": "colossus__Stone",
+    "center": [
+     1.8172,
+     72.0806,
+     -0.5902
+    ],
+    "size": [
+     55.0939,
+     156.1613,
+     34.1184
+    ],
+    "color": [
+     76,
+     84,
+     78
+    ],
+    "material": "Slate",
+    "triangles": 1316
+   },
+   {
+    "name": "Shadow",
+    "mesh": "colossus__Shadow",
+    "center": [
+     0.0,
+     112.0,
+     -6.5
+    ],
+    "size": [
+     13.0,
+     14.95,
+     6.5
+    ],
+    "color": [
+     14,
+     14,
+     16
+    ],
+    "material": "SmoothPlastic",
+    "triangles": 288
+   }
+  ],
+  "colossus_hand": [
+   {
+    "name": "Stone",
+    "mesh": "colossus_hand__Stone",
+    "center": [
+     2.1922,
+     3.2,
+     -3.0277
+    ],
+    "size": [
+     14.3845,
+     8.4,
+     26.0553
+    ],
+    "color": [
+     76,
+     84,
+     78
+    ],
+    "material": "Slate",
+    "triangles": 418
+   }
+  ],
+  "rlyeh_pillar": [
+   {
+    "name": "Stone",
+    "mesh": "rlyeh_pillar__Stone",
+    "center": [
+     0.4718,
+     41.5,
+     0.0
+    ],
+    "size": [
+     20.7449,
+     123.0,
+     17.1002
+    ],
+    "color": [
+     76,
+     84,
+     78
+    ],
+    "material": "Slate",
+    "triangles": 204
+   },
+   {
+    "name": "Glyph",
+    "mesh": "rlyeh_pillar__Glyph",
+    "center": [
+     0.2071,
+     34.5455,
+     0.0
+    ],
+    "size": [
+     14.3158,
+     45.2364,
+     11.0
+    ],
+    "color": [
+     120,
+     255,
+     200
+    ],
+    "material": "Neon",
+    "triangles": 216
+   }
+  ],
+  "rlyeh_block": [
+   {
+    "name": "Stone",
+    "mesh": "rlyeh_block__Stone",
+    "center": [
+     0.5,
+     20.5,
+     0.5
+    ],
+    "size": [
+     43.0,
+     41.0,
+     43.0
+    ],
+    "color": [
+     76,
+     84,
+     78
+    ],
+    "material": "Slate",
+    "triangles": 12
+   },
+   {
+    "name": "Glyph",
+    "mesh": "rlyeh_block__Glyph",
+    "center": [
+     0.7701,
+     19.0,
+     -20.3
+    ],
+    "size": [
+     18.7586,
+     18.6,
+     0.4
+    ],
+    "color": [
+     120,
+     255,
+     200
+    ],
+    "material": "Neon",
+    "triangles": 432
+   }
+  ],
+  "rlyeh_arch": [
+   {
+    "name": "Stone",
+    "mesh": "rlyeh_arch__Stone",
+    "center": [
+     1.4032,
+     32.9755,
+     -0.7801
+    ],
+    "size": [
+     69.1874,
+     87.5867,
+     20.3392
+    ],
+    "color": [
+     76,
+     84,
+     78
+    ],
+    "material": "Slate",
+    "triangles": 80
+   }
+  ],
+  "tentacle": [
+   {
+    "name": "Stone",
+    "mesh": "tentacle__Stone",
+    "center": [
+     2.1644,
+     15.999,
+     3.1202
+    ],
+    "size": [
+     10.4767,
+     36.1555,
+     12.4654
+    ],
+    "color": [
+     76,
+     84,
+     78
+    ],
+    "material": "Slate",
+    "triangles": 320
+   },
+   {
+    "name": "StoneLight",
+    "mesh": "tentacle__StoneLight",
+    "center": [
+     2.6749,
+     15.469,
+     2.5044
+    ],
+    "size": [
+     9.0493,
+     28.4574,
+     8.3123
+    ],
+    "color": [
+     112,
+     118,
+     106
+    ],
+    "material": "Slate",
+    "triangles": 448
+   }
+  ],
+  "hull_cargo": [
+   {
+    "name": "BulwarkInner",
+    "mesh": "hull_cargo__BulwarkInner",
+    "center": [
+     0.0,
+     10.887,
+     0.0
+    ],
+    "size": [
+     23.2,
+     3.694,
+     110.0
+    ],
+    "color": [
+     96,
+     92,
+     86
+    ],
+    "material": "Metal",
+    "triangles": 136
+   },
+   {
+    "name": "Antifouling",
+    "mesh": "hull_cargo__Antifouling",
+    "center": [
+     0.0,
+     -2.5,
+     1.8088
+    ],
+    "size": [
+     21.1259,
+     5.0,
+     106.3824
+    ],
+    "color": [
+     110,
+     46,
+     36
+    ],
+    "material": "Metal",
+    "triangles": 974
+   },
+   {
+    "name": "Boot",
+    "mesh": "hull_cargo__Boot",
+    "center": [
+     0.0,
+     0.5,
+     1.603
+    ],
+    "size": [
+     21.4272,
+     1.0,
+     106.7941
+    ],
+    "color": [
+     150,
+     44,
+     38
+    ],
+    "material": "Metal",
+    "triangles": 274
+   },
+   {
+    "name": "Topsides",
+    "mesh": "hull_cargo__Topsides",
+    "center": [
+     0.0,
+     6.25,
+     0.0
+    ],
+    "size": [
+     24.0,
+     10.5,
+     110.0
+    ],
+    "color": [
+     40,
+     40,
+     44
+    ],
+    "material": "Metal",
+    "triangles": 766
+   },
+   {
+    "name": "Bulwark",
+    "mesh": "hull_cargo__Bulwark",
+    "center": [
+     0.0,
+     10.867,
+     0.0
+    ],
+    "size": [
+     24.056,
+     3.734,
+     110.0
+    ],
+    "color": [
+     48,
+     48,
+     52
+    ],
+    "material": "Metal",
+    "triangles": 134
+   },
+   {
+    "name": "Cap",
+    "mesh": "hull_cargo__Cap",
+    "center": [
+     0.0,
+     11.567,
+     0.0
+    ],
+    "size": [
+     24.056,
+     2.334,
+     110.0
+    ],
+    "color": [
+     70,
+     60,
+     50
+    ],
+    "material": "Wood",
+    "triangles": 134
+   }
+  ],
+  "hull_gunboat": [
+   {
+    "name": "BulwarkInner",
+    "mesh": "hull_gunboat__BulwarkInner",
+    "center": [
+     0.0,
+     6.5781,
+     0.0
+    ],
+    "size": [
+     16.2,
+     2.6762,
+     60.0
+    ],
+    "color": [
+     96,
+     92,
+     86
+    ],
+    "material": "Metal",
+    "triangles": 136
+   },
+   {
+    "name": "Antifouling",
+    "mesh": "hull_gunboat__Antifouling",
+    "center": [
+     0.0,
+     -1.75,
+     0.9283
+    ],
+    "size": [
+     15.2664,
+     3.5,
+     58.1434
+    ],
+    "color": [
+     110,
+     46,
+     36
+    ],
+    "material": "Metal",
+    "triangles": 976
+   },
+   {
+    "name": "Boot",
+    "mesh": "hull_gunboat__Boot",
+    "center": [
+     0.0,
+     0.35,
+     0.8044
+    ],
+    "size": [
+     15.4993,
+     0.7,
+     58.3912
+    ],
+    "color": [
+     150,
+     44,
+     38
+    ],
+    "material": "Metal",
+    "triangles": 270
+   },
+   {
+    "name": "GunGrey",
+    "mesh": "hull_gunboat__GunGrey",
+    "center": [
+     0.0,
+     4.3081,
+     0.0
+    ],
+    "size": [
+     17.044,
+     7.2162,
+     60.0
+    ],
+    "color": [
+     92,
+     96,
+     98
+    ],
+    "material": "Metal",
+    "triangles": 910
+   },
+   {
+    "name": "Cap",
+    "mesh": "hull_gunboat__Cap",
+    "center": [
+     0.0,
+     7.1081,
+     0.0
+    ],
+    "size": [
+     17.044,
+     1.6162,
+     60.0
+    ],
+    "color": [
+     70,
+     60,
+     50
+    ],
+    "material": "Wood",
+    "triangles": 134
+   }
+  ],
+  "hull_sail": [
+   {
+    "name": "Wale",
+    "mesh": "hull_sail__Wale",
+    "center": [
+     0.0,
+     11.45,
+     0.0
+    ],
+    "size": [
+     21.096,
+     3.9,
+     84.0
+    ],
+    "color": [
+     40,
+     32,
+     28
+    ],
+    "material": "Wood",
+    "triangles": 134
+   },
+   {
+    "name": "Antifouling",
+    "mesh": "hull_sail__Antifouling",
+    "center": [
+     0.0,
+     -2.5,
+     2.459
+    ],
+    "size": [
+     18.7441,
+     5.0,
+     79.082
+    ],
+    "color": [
+     110,
+     46,
+     36
+    ],
+    "material": "Metal",
+    "triangles": 930
+   },
+   {
+    "name": "Planking",
+    "mesh": "hull_sail__Planking",
+    "center": [
+     0.0,
+     6.7,
+     0.0
+    ],
+    "size": [
+     21.096,
+     13.4,
+     84.0
+    ],
+    "color": [
+     88,
+     66,
+     48
+    ],
+    "material": "WoodPlanks",
+    "triangles": 1162
+   }
+  ]
+ }
+}

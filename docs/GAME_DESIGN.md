@@ -51,6 +51,20 @@ Same as Dead Rails: almost nothing until it matters.
 - **Aboard:** one serif voyage line (distance to R'lyeh, coal).
 - **Context:** the control stack, toasts and tips. Captain only: the telegraph panel, with the gauges on the wheelhouse dashboard.
 
+## Locations and biomes (Phase 2A)
+
+- **Pacing:** ordinary stops are small (90–140 studs, one shack at most) so a crew can see it from the deck, stop,
+  clear a few enemies, grab loot and fuel and sail on within a minute or two. Settlements, hostile bases and rare
+  landmarks are the big stops.
+- **Harbours:** the start harbour and every checkpoint harbour are the same fortified floating city, a canal between
+  two quays of shops (owner's layout), so the crew always knows where everything is.
+- **Interiors** are empty rooms that hold loot, fuel and enemies, as in Dead Rails.
+- **Biomes:** Open Sea, Volcanic, Frozen, Blood, Ghost, Enchanted (rare and beautiful), Sunken, Abyss. Each changes the
+  whole look (light, haze, sky, water, particles, sound) and its prefab pool.
+- **Landmarks:** Dagon's Island (the monolith above the chasm) and R'lyeh (the drowned city, the final arena).
+
+The full catalogue is `docs/PREFABS.md`.
+
 ## Future phases (summary; see ROADMAP.md)
 
 - Harbour city

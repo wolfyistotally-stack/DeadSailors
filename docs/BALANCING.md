@@ -55,3 +55,35 @@ FuelValue and Value are placeholders for Phase 2. They're unused in Phase 1.
 | Surface tolerance | 1.2 studs |
 | Test ocean | ±1536 studs, 32 deep |
 | Soft boundary | 1400 studs |
+
+## Carrying (`src/client/Interaction/DragController.luau`, `src/server/Items/ItemService.luau`)
+
+| Parameter | Value | Notes |
+|---|---|---|
+| Servo gain | 15 − mass × 0.04, clamped to 8–14 per s | Crate about 13.8, deck gun about 10.2: heavy things swing behind the cursor |
+| Max relative speed | 42 studs/s | On top of the ship's own velocity |
+| Hold range | up to 11 studs from the head, at least 2.6 | The distance you grabbed it from is kept along the cursor ray |
+| Rotate | tap 45°, hold 160°/s | Spin / Tip / Roll (T) |
+| Snag release | more than 9 studs off target for 0.6 s | Slips out of your hands |
+| Settle-to-lash depth | 1.6 studs | Z sets a hovering item down onto the surface below (short, so carrying at chest height shows no lash preview) |
+| Drop toss cap | 26 studs/s | Hull-relative |
+| `LinearVelocity` MaxForce / `AlignOrientation` torque | mass × (g + 420) / mass × 4000 | Orientation responsiveness 48 − mass × 0.2, clamped to 18–42 |
+
+## Ladders (`src/client/Player/LadderController.luau`)
+
+| Parameter | Value |
+|---|---|
+| Climb up / down | 9 / 11 studs/s |
+| Grab distance from the rung line | 0.15–2.9 studs, moving toward the ladder |
+| Ease onto the rungs | 0.18 s |
+| Vault over the top / down onto the ladder | 0.55 s / 0.6 s |
+| Step-off hold at a ladder head | 0.2 s |
+
+## Camera
+
+| Parameter | Value |
+|---|---|
+| Mode | Locked first person (zoom 0.5) |
+| Captain eye offset at the helm | +0.6 studs |
+| Helm wheel | Rim radius 1.0, spokes 1.35, hub at floor + 3.35 (sized so the captain sees over it) |
+

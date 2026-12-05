@@ -19,3 +19,6 @@ __pycache__/
 *.mp4
 *.mov
 *.mkv
+
+# Studio sync bundles (tools/sync, used when the Rojo plugin is disconnected)
+assets/_sync/

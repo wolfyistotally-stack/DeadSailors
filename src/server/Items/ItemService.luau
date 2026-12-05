@@ -5,7 +5,7 @@
 --   * Loose items are owned by the SERVER (not auto-ownership), so cargo riding a moving deck is simulated in the
 --     same frame of reference as the server-owned ship and never jitters between owners.
 --   * Grab: the server checks reach and that nobody else holds it, then lends ownership to the carrier, whose client
---     drives an AlignPosition/AlignOrientation toward its cursor (responsive, no round trips).
+--     drives a LinearVelocity servo + AlignOrientation toward its cursor (responsive, no round trips).
 --   * Drop: ownership returns to the server. The client sends the item's pose in HULL space, and the server re-applies
 --     it on the authoritative ship, cancelling the passenger's view lag (see docs/ARCHITECTURE.md).
 --   * Attach: only a held item can be lashed. The pose is hull-space, re-validated by the shared PlacementRules on the
@@ -153,33 +153,34 @@ local function grab(player: Player, item: Model): (boolean, string?)
 	held[player] = item
 	item:SetAttribute("HeldBy", player.UserId)
 	setGroup(item, GROUPS.HeldItems)
-	-- Constraints the carrier's client steers (it owns the physics while carrying).
+	-- Constraints the carrier's client steers (it owns the physics while carrying). Position is a velocity servo (the
+	-- client writes "ship velocity + error x gain" every frame), so a carried item keeps pace with a moving deck with no
+	-- spring lag; orientation is an AlignOrientation. Both start out holding the item where it is.
 	local folder = Instance.new("Folder")
 	folder.Name = HELD_CONSTRAINTS
 	local att = Instance.new("Attachment")
 	att.Name = "HoldAttachment"
 	att.Parent = root
 	local mass = root.AssemblyMass
-	local responsiveness = math.clamp(45 - mass * 0.25, 10, 40)
-	local ap = Instance.new("AlignPosition")
-	ap.Mode = Enum.PositionAlignmentMode.OneAttachment
-	ap.Attachment0 = att
-	ap.Position = root.Position
-	ap.MaxForce = mass * (workspace.Gravity + 260)
-	ap.MaxVelocity = 60
-	ap.Responsiveness = responsiveness
-	ap.Parent = folder
+	local lv = Instance.new("LinearVelocity")
+	lv.Name = "HoldVelocity"
+	lv.Attachment0 = att
+	lv.RelativeTo = Enum.ActuatorRelativeTo.World
+	lv.VelocityConstraintMode = Enum.VelocityConstraintMode.Vector
+	lv.ForceLimitMode = Enum.ForceLimitMode.Magnitude
+	lv.MaxForce = mass * (workspace.Gravity + 420)
+	lv.VectorVelocity = root.AssemblyLinearVelocity
+	lv.Parent = folder
 	local ao = Instance.new("AlignOrientation")
+	ao.Name = "HoldOrientation"
 	ao.Mode = Enum.OrientationAlignmentMode.OneAttachment
 	ao.Attachment0 = att
 	ao.CFrame = root.CFrame.Rotation
-	ao.MaxTorque = mass * 2000
-	ao.MaxAngularVelocity = 12
-	ao.Responsiveness = responsiveness * 0.8
+	ao.MaxTorque = mass * 4000
+	ao.MaxAngularVelocity = 18
+	ao.Responsiveness = math.clamp(48 - mass * 0.2, 18, 42)
 	ao.Parent = folder
 	folder.Parent = root
-	-- the attachment is cleaned with the folder
-	att.Parent = root
 	folder.Destroying:Connect(function()
 		att:Destroy()
 	end)
@@ -188,8 +189,11 @@ local function grab(player: Player, item: Model): (boolean, string?)
 	return true, nil
 end
 
--- shipModel + localCF (optional): the item's pose in hull space as the carrier saw it.
-local function drop(player: Player, item: Model, shipModel: unknown, localCF: unknown): (boolean, string?)
+-- shipModel + localCF (optional): the item's pose in hull space as the carrier saw it; toss (optional): its velocity
+-- relative to the hull at release (a gentle throw), capped.
+local MAX_TOSS = 26
+
+local function drop(player: Player, item: Model, shipModel: unknown, localCF: unknown, toss: unknown): (boolean, string?)
 	if held[player] ~= item then
 		return false, nil
 	end
@@ -203,7 +207,14 @@ local function drop(player: Player, item: Model, shipModel: unknown, localCF: un
 			-- Only a small correction (the view lag); anything bigger is ignored.
 			if (corrected.Position - root.Position).Magnitude < 12 then
 				root.CFrame = corrected
-				root.AssemblyLinearVelocity = sroot:GetVelocityAtPosition(corrected.Position)
+				local rel = Vector3.zero
+				if typeof(toss) == "Vector3" and (toss :: Vector3).Magnitude == (toss :: Vector3).Magnitude then
+					rel = sroot.CFrame:VectorToWorldSpace(toss :: Vector3)
+					if rel.Magnitude > MAX_TOSS then
+						rel = rel.Unit * MAX_TOSS
+					end
+				end
+				root.AssemblyLinearVelocity = sroot:GetVelocityAtPosition(corrected.Position) + rel
 			end
 			-- Never leave cargo sunk inside the hull: if the pose penetrates the ship, set it down by the carrier.
 			if PlacementRules.penetrates(ship, def.Size, sroot.CFrame:ToObjectSpace(root.CFrame), { item }) then
@@ -304,7 +315,7 @@ local function detach(player: Player, item: Model): (boolean, string?)
 	return true, nil
 end
 
-local function onItemAction(player: Player, action: unknown, item: unknown, a: unknown, b: unknown): (boolean, string?)
+local function onItemAction(player: Player, action: unknown, item: unknown, a: unknown, b: unknown, c: unknown): (boolean, string?)
 	-- Rate limit: a small burst bucket (8 actions/s) - unlash-then-grab is two calls back to back.
 	local now = os.clock()
 	local bucket = lastAction[player] or { tokens = 8, at = now }
@@ -322,7 +333,7 @@ local function onItemAction(player: Player, action: unknown, item: unknown, a: u
 	if action == "Grab" then
 		return grab(player, model)
 	elseif action == "Drop" then
-		return drop(player, model, a, b)
+		return drop(player, model, a, b, c)
 	elseif action == "Attach" then
 		return attach(player, model, a, b)
 	elseif action == "Detach" then

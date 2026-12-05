@@ -14,16 +14,27 @@ local ItemService = require(Server.Items.ItemService)
 local WaterService = require(Server.Players.WaterService)
 local CrewService = require(Server.Players.CrewService)
 local AppearanceService = require(Server.Players.AppearanceService)
+local TerrainStamp = require(Server.World.TerrainStamp)
+local PrefabService = require(Server.World.PrefabService)
+local Harbor = require(Server.World.Prefabs.Locations.Harbor)
+local Showcase = require(Server.World.Showcase)
+local AdminService = require(Server.Admin.AdminService)
 
 local function setupCollisionGroups()
 	local g = Config.CollisionGroups
-	for _, name in { g.Ship, g.Characters, g.Items, g.HeldItems } do
+	local all = { g.Ship, g.Characters, g.Items, g.HeldItems, g.CameraOccluder }
+	for _, name in all do
 		if not PhysicsService:IsCollisionGroupRegistered(name) then
 			PhysicsService:RegisterCollisionGroup(name)
 		end
 	end
 	-- A carried item never shoves the people around it (or its carrier); everything else collides normally.
 	PhysicsService:CollisionGroupSetCollidable(g.HeldItems, g.Characters, false)
+	-- Camera occluders (client ship meshes) touch nothing at all.
+	for _, name in all do
+		PhysicsService:CollisionGroupSetCollidable(g.CameraOccluder, name, false)
+	end
+	PhysicsService:CollisionGroupSetCollidable(g.CameraOccluder, "Default", false)
 end
 
 -- Test cargo: some aboard (hull space), some on the dock and the island to fetch.
@@ -74,12 +85,22 @@ end
 setupCollisionGroups()
 Remotes.init()
 TestWorld.build()
+TerrainStamp.applyMaterialColors()
 ShipService.start()
 ItemService.start()
 WaterService.start()
 
--- The ship starts in open water, bow pointing along the voyage route, with the island ahead to starboard.
+-- Phase 2A: the start harbour (the fortified floating city prefab, Role = "Start") at the voyage origin. The ship is
+-- spawned in its canal at the berth, bow toward the sea gate; with the harbour disabled it starts in open water.
 local start = CFrame.lookAt(Vector3.new(0, Config.SeaLevel, 0), Config.Voyage.RouteDirection)
+if Config.StartHarbor.Enabled then
+	local origin = Config.StartHarbor.Origin
+	local record = PrefabService.spawn("FortifiedHarbor", origin, { Variant = { Role = "Start" }, Name = "StartHarbor" })
+	if record then
+		start = origin * Harbor.Berth
+		Showcase.registerFixed("FortifiedHarbor", record, "Start harbour (voyage origin)")
+	end
+end
 local ship = ShipService.spawn("Steamship", start, "Wayfarer")
 spawnTestItems(ship)
 
@@ -87,6 +108,12 @@ AppearanceService.start()
 CrewService.start(function()
 	return ShipService.getPrimaryShip()
 end)
+
+-- Development tools (Phase 2A): the admin menu's server side and the prefab showcase (built in the background).
+AdminService.start(Showcase)
+if Config.Showcase.Enabled then
+	task.spawn(Showcase.build)
+end
 
 Players.CharacterAutoLoads = true
 print(`[{Config.GameName}] server started ({Config.Version})`)

@@ -19,6 +19,7 @@ local DEFINITIONS: { [string]: string } = {
 	ItemAction = "RemoteFunction",
 	Notify = "RemoteEvent",
 	ClimbLadder = "RemoteEvent",
+	AdminAction = "RemoteFunction", -- development admin menu; every call is permission-checked by server/Admin/AdminService
 }
 
 local FOLDER_NAME = "Remotes"

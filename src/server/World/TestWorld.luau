@@ -2,10 +2,11 @@
 -- Phase 1 development sea: a terrain ocean, a small island with a timber dock, marker buoys for handling tests, and the
 -- maritime lighting. Built from code (idempotent: skipped when Workspace.DevWorld exists, e.g. saved in the place), so a
 -- fresh Rojo-synced place is playable at once. Phase 2 replaces this with the harbor city; Phase 3 with the route.
-local Lighting = game:GetService("Lighting")
+local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local LightingPresets = require(ReplicatedStorage.Shared.World.LightingPresets)
 
 local TestWorld = {}
 
@@ -36,62 +37,7 @@ local function part(parent: Instance, name: string, size: Vector3, cf: CFrame, c
 end
 
 function TestWorld.applyLighting()
-	-- Lighting.Technology (Future) is set in default.project.json: scripts cannot write it.
-	Lighting.ClockTime = 16.6
-	Lighting.GeographicLatitude = 38
-	Lighting.Brightness = 2.4
-	Lighting.Ambient = Color3.fromRGB(58, 62, 70)
-	Lighting.OutdoorAmbient = Color3.fromRGB(112, 118, 128)
-	Lighting.EnvironmentDiffuseScale = 0.6
-	Lighting.EnvironmentSpecularScale = 0.6
-	Lighting.GlobalShadows = true
-	Lighting.ShadowSoftness = 0.25
-	Lighting.ExposureCompensation = 0.1
-	for _, child in Lighting:GetChildren() do
-		if child:IsA("PostEffect") or child:IsA("Atmosphere") or child:IsA("Sky") then
-			child:Destroy()
-		end
-	end
-	local atmosphere = Instance.new("Atmosphere")
-	atmosphere.Density = 0.34
-	atmosphere.Offset = 0.12
-	atmosphere.Color = Color3.fromRGB(186, 198, 206)
-	atmosphere.Decay = Color3.fromRGB(96, 112, 124)
-	atmosphere.Glare = 0.35
-	atmosphere.Haze = 1.6
-	atmosphere.Parent = Lighting
-	local sky = Instance.new("Sky")
-	sky.SunAngularSize = 14
-	sky.MoonAngularSize = 9
-	sky.StarCount = 1500
-	sky.Parent = Lighting
-	local grade = Instance.new("ColorCorrectionEffect")
-	grade.Name = "Grade"
-	grade.Brightness = 0.01
-	grade.Contrast = 0.12
-	grade.Saturation = -0.08
-	grade.TintColor = Color3.fromRGB(255, 246, 236)
-	grade.Parent = Lighting
-	local bloom = Instance.new("BloomEffect")
-	bloom.Intensity = 0.45
-	bloom.Size = 30
-	bloom.Threshold = 1.6
-	bloom.Parent = Lighting
-	local rays = Instance.new("SunRaysEffect")
-	rays.Intensity = 0.06
-	rays.Spread = 0.6
-	rays.Parent = Lighting
-	local terrain = workspace.Terrain
-	terrain.WaterColor = Color3.fromRGB(24, 66, 78)
-	terrain.WaterTransparency = 0.35
-	terrain.WaterReflectance = 0.55
-	terrain.WaterWaveSize = 0.18
-	terrain.WaterWaveSpeed = 9
-	local clouds = terrain:FindFirstChildOfClass("Clouds") or Instance.new("Clouds")
-	clouds.Cover = 0.55
-	clouds.Density = 0.5
-	clouds.Color = Color3.fromRGB(230, 232, 236)
-	clouds.Parent = terrain
+	LightingPresets.apply(LightingPresets.OpenSea)
 end
 
 local function buildOcean()
@@ -181,16 +127,17 @@ local function buildDock(folder: Folder)
 			part(dock, "Bollard", Vector3.new(1.4, 1.1, 1.1), frame * CFrame.new(side * (width / 2 - 1.2), height + 0.7, -i) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(40, 40, 44), Enum.Material.Metal, Enum.PartType.Cylinder)
 		end
 	end
-	-- ladders down into the water on both sides near the end (truss for climbing, rails for looks)
+	-- ladders down into the water on both sides near the end: rails and rungs for looks, plus a climb volume on the rung
+	-- line (tagged "Ladder", climbed by the client's LadderController)
 	for _, side in { -1, 1 } do
 		local cf = frame * CFrame.new(side * (width / 2 + 1.2), height - 5, -(length - 6))
-		local truss = Instance.new("TrussPart")
-		truss.Name = "DockLadder"
-		truss.Anchored = true
-		truss.Size = Vector3.new(2, 10, 2)
-		truss.CFrame = cf
-		truss.Transparency = 1
-		truss.Parent = dock
+		local volume = part(dock, "DockLadder", Vector3.new(0.3, 10.6, 1.6), cf * CFrame.new(side * -0.5, 0.3, 0), WOOD, Enum.Material.Metal)
+		volume.Transparency = 1
+		volume.CanCollide = false
+		volume.CanQuery = false
+		volume.CanTouch = false
+		volume:SetAttribute("ClimbInward", Vector3.new(-side, 0, 0))
+		CollectionService:AddTag(volume, "Ladder")
 		for _, dz in { -0.8, 0.8 } do
 			part(dock, "LadderRail", Vector3.new(0.2, 10.6, 0.2), cf * CFrame.new(side * -0.5, 0.3, dz), Color3.fromRGB(150, 148, 140), Enum.Material.Metal)
 		end

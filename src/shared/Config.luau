@@ -3,7 +3,7 @@
 local Config = {}
 
 Config.GameName = "Dead Sailors"
-Config.Version = "0.1.0-phase1"
+Config.Version = "0.2.0-phase2a"
 
 -- 1 stud = 1 metre for distances shown to players.
 Config.SeaLevel = 0
@@ -53,10 +53,41 @@ Config.CollisionGroups = {
 	Characters = "Characters",
 	Items = "Items",
 	HeldItems = "HeldItems",
+	-- Client-side ship meshes: collide with nothing, but being CanCollide + opaque makes the camera treat them as walls
+	-- (Roblox's occlusion ignores non-colliding and transparent parts, and our colliders are invisible).
+	CameraOccluder = "CameraOccluder",
 }
 
 Config.Debug = {
 	ShowColliders = false, -- true: draw ship collision boxes over the visual mesh (client)
+}
+
+-- Development admin tools (Phase 2A). Every privileged action is checked on the server (server/Admin/AdminService).
+Config.Admin = {
+	-- Roblox UserIds with admin rights in every server. 105164951 is the owner: the place's creator and the account
+	-- signed in to Studio (read from game.CreatorId / StudioService:GetUserId(), not guessed). Add more ids here.
+	UserIds = { 105164951 },
+	-- Studio test sessions only (RunService:IsStudio(), never true on Roblox servers): every player is an admin, so
+	-- Studio's "Clients and Servers" test accounts (Player1, Player2... negative UserIds) can use the tools too.
+	AllowEveryoneInStudio = true,
+}
+
+-- The start harbour: the fortified floating city prefab, placed at the voyage origin with the steamship spawned in its
+-- canal, bow toward the sea gate (-Z). The same prefab is every checkpoint harbour (server/World/Prefabs).
+Config.StartHarbor = {
+	Enabled = true,
+	Origin = CFrame.new(0, 0, 60), -- prefab pivot (centre of the canal at the waterline)
+}
+
+-- Development prefab showcase (Phase 2A): every approved prefab laid out in labelled rows east of the test sea.
+-- Only prefabs near a player are parented to Workspace, so the showcase's cost stays close to a real voyage's.
+Config.Showcase = {
+	Enabled = true,
+	Origin = Vector3.new(2600, 0, 1400), -- north-west corner of the first row
+	RowGap = 260, -- studs between the deepest prefab of one row and the next row
+	SlotGap = 220, -- studs between neighbouring prefabs in a row
+	StreamRadius = 1100, -- a prefab is in Workspace while a player is this close to its slot (plus its own radius)
+	OceanDepth = 32,
 }
 
 return Config

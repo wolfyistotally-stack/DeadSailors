@@ -40,8 +40,9 @@ local helmSpeed: TextLabel
 local helmRudder: Frame
 local helmHeading: TextLabel
 local hotbar: Frame
+local statusHolder: Frame? = nil
 local sections: { [string]: { Hint } } = {}
-local SECTION_ORDER = { "Helm", "Carry", "Aim", "Water", "Base" }
+local SECTION_ORDER = { "Ladder", "Helm", "Carry", "Aim", "Water", "Base" }
 local dirty = false
 local shipProvider: () -> Model? = function()
 	return nil
@@ -81,6 +82,7 @@ local function buildStatus()
 	list.SortOrder = Enum.SortOrder.LayoutOrder
 	list.Parent = holder
 
+	statusHolder = holder
 	local bar = frame(holder, "Health", { Size = UDim2.new(0, 200, 0, 9), LayoutOrder = 1 })
 	Theme.corner(bar, 4)
 	healthFill = frame(bar, "Fill", { Size = UDim2.new(1, 0, 1, 0), BackgroundColor3 = Theme.Health, BackgroundTransparency = 0.05 })
@@ -429,12 +431,7 @@ function HUD.setHelm(data: HelmData?)
 end
 
 -- Proximity prompts in the HUD style ---------------------------------------------------------------------------------
-local function promptAllowed(prompt: ProximityPrompt): boolean
-	if prompt.Name == "ClimbPrompt" then
-		-- Only for swimmers: someone on deck walking by the rail must not be offered a "climb".
-		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
-		return player:GetAttribute("InWater") == true or (root ~= nil and root.Position.Y < Config.SeaLevel + 2.5)
-	end
+local function promptAllowed(_prompt: ProximityPrompt): boolean
 	return true
 end
 
@@ -545,6 +542,49 @@ function HUD.headingOf(cf: CFrame): number
 	return headingOf(cf)
 end
 
+-- Centre dot (first person, Dead Rails style): the aim point for dragging, prompts and the helm. It grows into a
+-- brass ring while it rests on something usable.
+local crosshair: Frame
+local function buildCrosshair()
+	crosshair = Instance.new("Frame")
+	crosshair.Name = "CentreDot"
+	crosshair.AnchorPoint = Vector2.new(0.5, 0.5)
+	crosshair.Position = UDim2.fromScale(0.5, 0.5)
+	crosshair.Size = UDim2.fromOffset(6, 6)
+	crosshair.BackgroundColor3 = Color3.new(1, 1, 1)
+	crosshair.BackgroundTransparency = 0.05
+	crosshair.BorderSizePixel = 0
+	crosshair.ZIndex = 20
+	Theme.corner(crosshair, 3)
+	Theme.stroke(crosshair, Color3.new(0, 0, 0), 1, 0.5)
+	crosshair.Parent = gui
+end
+
+function HUD.setCrosshair(active: boolean)
+	if not crosshair then
+		return
+	end
+	crosshair.Size = if active then UDim2.fromOffset(12, 12) else UDim2.fromOffset(6, 6)
+	crosshair.BackgroundTransparency = if active then 1 else 0.05
+	local corner = crosshair:FindFirstChildOfClass("UICorner")
+	if corner then
+		corner.CornerRadius = UDim.new(0.5, 0)
+	end
+	local stroke = crosshair:FindFirstChildOfClass("UIStroke")
+	if stroke then
+		stroke.Color = if active then Theme.Brass else Color3.new(0, 0, 0)
+		stroke.Thickness = if active then 2 else 1
+		stroke.Transparency = if active then 0 else 0.5
+	end
+end
+
+-- Moves the top-right status column down (the admin button sits above it for admins).
+function HUD.setStatusOffset(pixels: number)
+	if statusHolder then
+		statusHolder.Position = UDim2.new(1, -22, 0, 18 + pixels)
+	end
+end
+
 function HUD.start(currentShip: () -> Model?)
 	shipProvider = currentShip
 	local playerGui = player:WaitForChild("PlayerGui") :: PlayerGui
@@ -559,6 +599,7 @@ function HUD.start(currentShip: () -> Model?)
 	buildCentre()
 	buildHotbar()
 	buildHelm()
+	buildCrosshair()
 	ProximityPromptService.PromptShown:Connect(onPromptShown)
 	player:GetAttributeChangedSignal("ForceTouchUI"):Connect(function()
 		dirty = true

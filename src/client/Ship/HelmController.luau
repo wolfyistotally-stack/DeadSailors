@@ -128,40 +128,15 @@ local function setHints()
 	})
 end
 
--- Helm camera: orbit the whole ship from a captain's distance (the wheelhouse would otherwise fill the view).
-local savedZoom: { min: number, max: number }? = nil
-local function setHelmCamera(target: Model?)
-	local camera = workspace.CurrentCamera
-	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-	if target and target.PrimaryPart then
-		if not savedZoom then
-			savedZoom = { min = player.CameraMinZoomDistance, max = player.CameraMaxZoomDistance }
-		end
-		player.CameraMaxZoomDistance = 140
-		player.CameraMinZoomDistance = 70
-		camera.CameraSubject = target.PrimaryPart
-		task.delay(0.4, function()
-			if ship == target then
-				player.CameraMinZoomDistance = 35
-			end
-		end)
-	else
-		if savedZoom then
-			player.CameraMinZoomDistance = savedZoom.min
-			player.CameraMaxZoomDistance = savedZoom.max
-			savedZoom = nil
-		end
-		if humanoid then
-			camera.CameraSubject = humanoid
-		end
-	end
-end
-
 local function update()
 	local captainOf = findCaptainShip()
 	if captainOf ~= ship then
 		ship = captainOf
-		setHelmCamera(ship)
+		-- First-person captain: eyes a little higher, to look over the wheel through the wheelhouse window.
+		local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		if humanoid then
+			humanoid.CameraOffset = if ship then Vector3.new(0, 0.6, 0) else Vector3.zero
+		end
 		if ship then
 			predicted = (ship:GetAttribute("Telegraph") :: number?) or ShipDefinitions.TelegraphStopIndex
 			setHints()

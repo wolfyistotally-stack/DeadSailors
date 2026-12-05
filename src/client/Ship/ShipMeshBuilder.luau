@@ -13,6 +13,8 @@
 local AssetService = game:GetService("AssetService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Config = require(ReplicatedStorage.Shared.Config)
+
 local ShipMeshBuilder = {}
 
 export type Piece = {
@@ -78,8 +80,12 @@ local function finish(part: MeshPart, name: string, material: Enum.Material, tra
 	part.Material = material
 	part.Color = color
 	part.Transparency = transparency
-	part.CanCollide = false
-	part.CanQuery = false
+	-- Opaque pieces block the camera like walls (it ignores non-colliding parts); their collision group touches nothing,
+	-- so physics only ever sees the server's simple colliders.
+	local occludes = transparency < 0.25
+	part.CanCollide = occludes
+	part.CanQuery = occludes
+	part.CollisionGroup = Config.CollisionGroups.CameraOccluder
 	part.CanTouch = false
 	part.Massless = true
 	part.CastShadow = transparency < 0.3

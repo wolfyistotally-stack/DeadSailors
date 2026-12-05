@@ -4,26 +4,17 @@
 --
 --   Ship (Model)                attributes ShipId, ShipName; tag "Ship"; PrimaryPart = Root
 --     Root                      assembly root at the hull origin (waterline, amidships); anchors are Attachments here
---     Colliders/                simple boxes / wedge / cylinder / trusses / seat (visible only as a fallback)
---     Zones/                    no-placement volumes (CanCollide false, CanQuery true)
+--     Colliders/                simple boxes / wedge / cylinder (visible only as a fallback); Role "Ladder" parts are
+--                               non-colliding climb volumes on each ladder's rung line, tagged "Ladder"
 --     Attached/                 lashed item models (welded to Root by ItemService)
 -- Clients add Visual/ (Blender meshes) locally; the server never builds visuals.
+local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local ShipDefinitions = require(ReplicatedStorage.Shared.Ships.ShipDefinitions)
 
 local ShipBuilder = {}
-
-local ZONE_LABELS = {
-	Helm = "helm",
-	WheelhouseDoorPort = "wheelhouse door",
-	WheelhouseDoorStarboard = "wheelhouse door",
-	FurnaceMouth = "furnace mouth",
-	Stair = "stairs",
-	StairFoot = "stairs",
-	StairHead = "stairs",
-}
 
 local function weld(root: BasePart, part: BasePart)
 	local w = Instance.new("WeldConstraint")
@@ -86,31 +77,21 @@ function ShipBuilder.build(def: ShipDefinitions.ShipDefinition, cframe: CFrame, 
 		if c.Shape == "Cylinder" and part:IsA("Part") then
 			part.Shape = Enum.PartType.Cylinder
 		end
-		if c.Class == "TrussPart" then
+		if c.Role == "Ladder" then
+			-- Climb volume (LadderController, client): no collision, no queries, no mass. ClimbInward is the direction,
+			-- in the volume's own space, from the climber toward the ladder (toward the hull's centreline).
 			part.Transparency = 1
+			part.CanCollide = false
+			part.CanQuery = false
+			part.CanTouch = false
+			part.Massless = true
+			part:SetAttribute("ClimbInward", Vector3.new(if c.CFrame.Position.X > 0 then -1 else 1, 0, 0))
+			CollectionService:AddTag(part, "Ladder")
 		elseif c.Class == "Seat" then
 			part.Transparency = 1
 			part.CanTouch = false -- only the helm prompt seats a captain; walking past never sits you down
 		end
 		part.Parent = colliders
-		weld(root, part)
-	end
-
-	local zones = Instance.new("Folder")
-	zones.Name = "Zones"
-	zones.Parent = model
-	for _, z in layout.NoPlaceZones do
-		local part = Instance.new("Part")
-		part.Name = z.Name
-		part.Size = z.Size
-		part.CFrame = cframe * z.CFrame
-		part.Transparency = 1
-		part.CanCollide = false
-		part.CanTouch = false
-		part.CanQuery = true
-		part.Massless = true
-		part:SetAttribute("ZoneLabel", ZONE_LABELS[z.Name] or (if string.find(z.Name, "Ladder") then "ladder" else z.Name))
-		part.Parent = zones
 		weld(root, part)
 	end
 
@@ -125,16 +106,9 @@ function ShipBuilder.build(def: ShipDefinitions.ShipDefinition, cframe: CFrame, 
 		a.Parent = root
 	end
 
-	-- Prompts (styled by the client). Helm: take the wheel. Ladders: climb-aboard fallback for swimmers.
+	-- Helm prompt (styled by the client). Ladders need no prompt: they are climbed physically (LadderController).
 	local helm = root:FindFirstChild("HelmPrompt") :: Attachment
 	prompt(helm, "HelmPrompt", "Take the Helm", def.DisplayName, 0, 7)
-	for name in layout.Anchors do
-		local ladder = string.match(name, "^(Ladder%a+%d)Base$")
-		if ladder then
-			local p = prompt(root:FindFirstChild(name) :: Attachment, "ClimbPrompt", "Climb Aboard", "Ladder", 0.25, 9)
-			p:SetAttribute("Ladder", ladder)
-		end
-	end
 
 	return model
 end
