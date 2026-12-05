@@ -1,0 +1,747 @@
+{
+ "version": 1,
+ "pieces": [
+  {
+   "mesh": "Steamship__Antifouling",
+   "material": "Antifouling",
+   "center": [
+    0.0,
+    -2.449999988079071,
+    -2.405364990234375
+   ],
+   "size": [
+    25.311792373657227,
+    7.100000023841858,
+    60.29490661621094
+   ],
+   "triangles": 2528,
+   "vertices": 1527,
+   "color": [
+    150,
+    36,
+    28
+   ],
+   "robloxMaterial": "SmoothPlastic"
+  },
+  {
+   "mesh": "Steamship__Brass",
+   "material": "Brass",
+   "center": [
+    0.0,
+    18.424999952316284,
+    -11.204999446868896
+   ],
+   "size": [
+    13.039999961853027,
+    21.96999979019165,
+    51.789998054504395
+   ],
+   "triangles": 1232,
+   "vertices": 1494,
+   "color": [
+    196,
+    152,
+    72
+   ],
+   "robloxMaterial": "Metal"
+  },
+  {
+   "mesh": "Steamship__BridgeDeck",
+   "material": "BridgeDeck",
+   "center": [
+    0.0,
+    13.600000381469727,
+    5.750000238418579
+   ],
+   "size": [
+    13.100000381469727,
+    0.0,
+    18.200000286102295
+   ],
+   "triangles": 120,
+   "vertices": 81,
+   "color": [
+    138,
+    104,
+    72
+   ],
+   "robloxMaterial": "WoodPlanks"
+  },
+  {
+   "mesh": "Steamship__BulwarkInner",
+   "material": "BulwarkInner",
+   "center": [
+    0.0,
+    10.099999904632568,
+    -2.0
+   ],
+   "size": [
+    24.799999237060547,
+    7.199999809265137,
+    70.0
+   ],
+   "triangles": 1400,
+   "vertices": 1946,
+   "color": [
+    194,
+    182,
+    152
+   ],
+   "robloxMaterial": "SmoothPlastic"
+  },
+  {
+   "mesh": "Steamship__CapRail",
+   "material": "CapRail",
+   "center": [
+    0.0,
+    11.525000095367432,
+    -2.0
+   ],
+   "size": [
+    26.700000762939453,
+    4.34999942779541,
+    70.0
+   ],
+   "triangles": 1056,
+   "vertices": 1076,
+   "color": [
+    110,
+    76,
+    50
+   ],
+   "robloxMaterial": "Wood"
+  },
+  {
+   "mesh": "Steamship__Cream",
+   "material": "Cream",
+   "center": [
+    0.0,
+    17.000000476837158,
+    4.491500020027161
+   ],
+   "size": [
+    12.600000381469727,
+    16.40000057220459,
+    5.383000135421753
+   ],
+   "triangles": 36,
+   "vertices": 72,
+   "color": [
+    214,
+    206,
+    182
+   ],
+   "robloxMaterial": "SmoothPlastic"
+  },
+  {
+   "mesh": "Steamship__DeckPlanks",
+   "material": "DeckPlanks",
+   "center": [
+    0.0,
+    7.300000190734863,
+    -2.0
+   ],
+   "size": [
+    24.5,
+    1.6000003814697266,
+    70.0
+   ],
+   "triangles": 446,
+   "vertices": 337,
+   "color": [
+    150,
+    112,
+    76
+   ],
+   "robloxMaterial": "WoodPlanks"
+  },
+  {
+   "mesh": "Steamship__DeckhouseWhite",
+   "material": "DeckhouseWhite",
+   "center": [
+    0.0,
+    10.174999952316284,
+    5.75
+   ],
+   "size": [
+    12.399999618530273,
+    6.150000095367432,
+    17.5
+   ],
+   "triangles": 80,
+   "vertices": 88,
+   "color": [
+    214,
+    208,
+    192
+   ],
+   "robloxMaterial": "SmoothPlastic"
+  },
+  {
+   "mesh": "Steamship__Embers",
+   "material": "Embers",
+   "center": [
+    0.0,
+    8.999999761581421,
+    -3.900000214576721
+   ],
+   "size": [
+    3.200000047683716,
+    2.799999713897705,
+    1.6000001430511475
+   ],
+   "triangles": 24,
+   "vertices": 48,
+   "color": [
+    255,
+    116,
+    34
+   ],
+   "robloxMaterial": "Neon"
+  },
+  {
+   "mesh": "Steamship__Flag",
+   "material": "Flag",
+   "center": [
+    0.0,
+    16.899999618530273,
+    34.85000038146973
+   ],
+   "size": [
+    0.0,
+    1.7999992370605469,
+    2.799999237060547
+   ],
+   "triangles": 2,
+   "vertices": 6,
+   "color": [
+    120,
+    28,
+    26
+   ],
+   "robloxMaterial": "Fabric"
+  },
+  {
+   "mesh": "Steamship__FunnelBlack",
+   "material": "FunnelBlack",
+   "center": [
+    0.0,
+    22.5,
+    9.711041450500488
+   ],
+   "size": [
+    5.699999809265137,
+    17.0,
+    6.340692520141602
+   ],
+   "triangles": 372,
+   "vertices": 440,
+   "color": [
+    30,
+    30,
+    32
+   ],
+   "robloxMaterial": "SmoothPlastic"
+  },
+  {
+   "mesh": "Steamship__FunnelRed",
+   "material": "FunnelRed",
+   "center": [
+    0.0,
+    24.600000381469727,
+    9.662999868392944
+   ],
+   "size": [
+    5.0,
+    4.0,
+    5.212608814239502
+   ],
+   "triangles": 180,
+   "vertices": 204,
+   "color": [
+    164,
+    42,
+    30
+   ],
+   "robloxMaterial": "SmoothPlastic"
+  },
+  {
+   "mesh": "Steamship__GaugeFace",
+   "material": "GaugeFace",
+   "center": [
+    1.2863538265228271,
+    14.1899995803833,
+    -3.070000171661377
+   ],
+   "size": [
+    3.5727076530456543,
+    6.179998397827148,
+    4.560000419616699
+   ],
+   "triangles": 144,
+   "vertices": 168,
+   "color": [
+    232,
+    226,
+    206
+   ],
+   "robloxMaterial": "SmoothPlastic"
+  },
+  {
+   "mesh": "Steamship__Glass",
+   "material": "Glass",
+   "center": [
+    0.0,
+    16.635000228881836,
+    6.135000109672546
+   ],
+   "size": [
+    12.860000610351562,
+    12.430000305175781,
+    17.170000314712524
+   ],
+   "triangles": 776,
+   "vertices": 1040,
+   "color": [
+    40,
+    54,
+    60
+   ],
+   "robloxMaterial": "Glass"
+  },
+  {
+   "mesh": "Steamship__HelmWheel",
+   "material": "HelmWheel",
+   "center": [
+    0.0,
+    17.40000057220459,
+    -0.6000000238418579
+   ],
+   "size": [
+    3.5999999046325684,
+    3.6000003814697266,
+    0.4500000476837158
+   ],
+   "triangles": 652,
+   "vertices": 704,
+   "color": [
+    74,
+    50,
+    34
+   ],
+   "robloxMaterial": "Wood"
+  },
+  {
+   "mesh": "Steamship__HullPaint",
+   "material": "HullPaint",
+   "center": [
+    0.0,
+    7.325000107288361,
+    -2.0
+   ],
+   "size": [
+    26.5,
+    12.450000166893005,
+    70.0
+   ],
+   "triangles": 6998,
+   "vertices": 6009,
+   "color": [
+    52,
+    52,
+    56
+   ],
+   "robloxMaterial": "Metal"
+  },
+  {
+   "mesh": "Steamship__Iron",
+   "material": "Iron",
+   "center": [
+    0.0,
+    13.178844928741455,
+    -0.2499990463256836
+   ],
+   "size": [
+    24.443445205688477,
+    36.45769023895264,
+    64.29999732971191
+   ],
+   "triangles": 2852,
+   "vertices": 3685,
+   "color": [
+    40,
+    40,
+    42
+   ],
+   "robloxMaterial": "Metal"
+  },
+  {
+   "mesh": "Steamship__LampGlow",
+   "material": "LampGlow",
+   "center": [
+    0.0,
+    31.700000762939453,
+    3.5999999046325684
+   ],
+   "size": [
+    0.49454939365386963,
+    0.5200004577636719,
+    0.5199999809265137
+   ],
+   "triangles": 100,
+   "vertices": 100,
+   "color": [
+    255,
+    214,
+    140
+   ],
+   "robloxMaterial": "Neon"
+  },
+  {
+   "mesh": "Steamship__Propeller",
+   "material": "Propeller",
+   "center": [
+    -1.1920928955078125e-07,
+    -3.4000001549720764,
+    26.799999237060547
+   ],
+   "size": [
+    4.1000001430511475,
+    4.100000262260437,
+    1.2999992370605469
+   ],
+   "triangles": 92,
+   "vertices": 152,
+   "color": [
+    196,
+    152,
+    72
+   ],
+   "robloxMaterial": "Metal"
+  },
+  {
+   "mesh": "Steamship__RailMetal",
+   "material": "RailMetal",
+   "center": [
+    0.0,
+    13.950000047683716,
+    -6.277839660644531
+   ],
+   "size": [
+    27.700000762939453,
+    35.09999990463257,
+    59.064727783203125
+   ],
+   "triangles": 3616,
+   "vertices": 5932,
+   "color": [
+    150,
+    148,
+    140
+   ],
+   "robloxMaterial": "Metal"
+  },
+  {
+   "mesh": "Steamship__RingRed",
+   "material": "RingRed",
+   "center": [
+    0.0,
+    14.542500019073486,
+    1.9099999815225601
+   ],
+   "size": [
+    13.4399995803833,
+    11.164999961853027,
+    4.2599999606609344
+   ],
+   "triangles": 420,
+   "vertices": 408,
+   "color": [
+    196,
+    46,
+    36
+   ],
+   "robloxMaterial": "SmoothPlastic"
+  },
+  {
+   "mesh": "Steamship__RingWhite",
+   "material": "RingWhite",
+   "center": [
+    0.0,
+    10.0,
+    3.0
+   ],
+   "size": [
+    13.4399995803833,
+    2.0799999237060547,
+    2.0799999237060547
+   ],
+   "triangles": 384,
+   "vertices": 360,
+   "color": [
+    236,
+    232,
+    222
+   ],
+   "robloxMaterial": "SmoothPlastic"
+  },
+  {
+   "mesh": "Steamship__Rope",
+   "material": "Rope",
+   "center": [
+    0.0,
+    7.509732484817505,
+    1.5
+   ],
+   "size": [
+    27.145864486694336,
+    5.6230902671813965,
+    45.13999938964844
+   ],
+   "triangles": 160,
+   "vertices": 288,
+   "color": [
+    176,
+    146,
+    100
+   ],
+   "robloxMaterial": "Fabric"
+  },
+  {
+   "mesh": "Steamship__Rubber",
+   "material": "Rubber",
+   "center": [
+    0.0,
+    3.4000000953674316,
+    1.5
+   ],
+   "size": [
+    27.784622192382812,
+    2.619588851928711,
+    47.65999984741211
+   ],
+   "triangles": 2304,
+   "vertices": 1920,
+   "color": [
+    30,
+    30,
+    30
+   ],
+   "robloxMaterial": "SmoothPlastic"
+  },
+  {
+   "mesh": "Steamship__Rubrail",
+   "material": "Rubrail",
+   "center": [
+    0.0,
+    7.050000190734863,
+    -2.0
+   ],
+   "size": [
+    26.700000762939453,
+    2.6000003814697266,
+    70.0
+   ],
+   "triangles": 1344,
+   "vertices": 1354,
+   "color": [
+    82,
+    58,
+    40
+   ],
+   "robloxMaterial": "Wood"
+  },
+  {
+   "mesh": "Steamship__SearchYellow",
+   "material": "SearchYellow",
+   "center": [
+    -2.5999999046325684,
+    22.350000381469727,
+    -1.800000011920929
+   ],
+   "size": [
+    1.1699132919311523,
+    1.2000007629394531,
+    1.2000001668930054
+   ],
+   "triangles": 52,
+   "vertices": 64,
+   "color": [
+    214,
+    168,
+    44
+   ],
+   "robloxMaterial": "SmoothPlastic"
+  },
+  {
+   "mesh": "Steamship__Soot",
+   "material": "Soot",
+   "center": [
+    0.0,
+    18.431020736694336,
+    -3.625
+   ],
+   "size": [
+    26.280000686645508,
+    25.137958526611328,
+    56.45000076293945
+   ],
+   "triangles": 418,
+   "vertices": 688,
+   "color": [
+    16,
+    15,
+    15
+   ],
+   "robloxMaterial": "SmoothPlastic"
+  },
+  {
+   "mesh": "Steamship__WheelhouseWood",
+   "material": "WheelhouseWood",
+   "center": [
+    0.0,
+    17.274999618530273,
+    1.75
+   ],
+   "size": [
+    9.649999618530273,
+    7.450000762939453,
+    7.949999809265137
+   ],
+   "triangles": 120,
+   "vertices": 240,
+   "color": [
+    128,
+    88,
+    56
+   ],
+   "robloxMaterial": "WoodPlanks"
+  },
+  {
+   "mesh": "Steamship__WoodDark",
+   "material": "WoodDark",
+   "center": [
+    0.0,
+    13.891071557998657,
+    -1.4869842529296875
+   ],
+   "size": [
+    12.699999809265137,
+    14.917857646942139,
+    69.94674682617188
+   ],
+   "triangles": 696,
+   "vertices": 1329,
+   "color": [
+    74,
+    50,
+    34
+   ],
+   "robloxMaterial": "Wood"
+  }
+ ],
+ "ship": "Steamship",
+ "triangles": 28604,
+ "textures": {
+  "HullPaint": [
+   "hull_steel",
+   18
+  ],
+  "Antifouling": [
+   "antifouling",
+   12
+  ],
+  "Rubrail": [
+   "dark_wood",
+   6
+  ],
+  "CapRail": [
+   "dark_wood",
+   6
+  ],
+  "WoodDark": [
+   "dark_wood",
+   6
+  ],
+  "BulwarkInner": [
+   "cream_paint",
+   8
+  ],
+  "DeckPlanks": [
+   "deck_planks",
+   10
+  ],
+  "BridgeDeck": [
+   "deck_planks",
+   10
+  ],
+  "DeckhouseWhite": [
+   "white_paint",
+   8
+  ],
+  "Cream": [
+   "white_paint",
+   8
+  ],
+  "RingWhite": [
+   "white_paint",
+   4
+  ],
+  "WheelhouseWood": [
+   "wheelhouse_planks",
+   6
+  ],
+  "Iron": [
+   "iron",
+   6
+  ],
+  "Soot": [
+   "funnel_black",
+   10
+  ],
+  "FunnelBlack": [
+   "funnel_black",
+   10
+  ],
+  "FunnelRed": [
+   "red_paint",
+   8
+  ],
+  "RingRed": [
+   "red_paint",
+   4
+  ],
+  "Flag": [
+   "red_paint",
+   4
+  ],
+  "Brass": [
+   "brass",
+   4
+  ],
+  "RailMetal": [
+   "rail_metal",
+   4
+  ],
+  "Rope": [
+   "rope",
+   2
+  ],
+  "Rubber": [
+   "rubber",
+   3
+  ],
+  "SearchYellow": [
+   "brass",
+   4
+  ],
+  "Propeller": [
+   "brass",
+   4
+  ],
+  "HelmWheel": [
+   "dark_wood",
+   6
+  ]
+ }
+}

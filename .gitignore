@@ -1,0 +1,21 @@
+# Project place file
+/DeadSailors.rbxlx
+/*.rbxl
+
+# Roblox Studio lock files
+/*.rbxlx.lock
+/*.rbxl.lock
+
+sourcemap.json
+
+# Blender backups
+*.blend1
+
+# Python bytecode caches
+__pycache__/
+*.pyc
+
+# Gameplay recordings (large, keep local)
+*.mp4
+*.mov
+*.mkv
